@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 /**
  * Admin root layout.
@@ -18,7 +19,13 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <nav className="nav">
+          <Link href="/">Operations</Link>
+          <Link href="/support">Support</Link>
+        </nav>
+        {children}
+      </body>
     </html>
   );
 }

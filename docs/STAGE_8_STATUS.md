@@ -25,7 +25,7 @@ implemented and asserted.
 | Technical dashboard | ✅ `GET /v1/admin/analytics/technical` |
 | Business dashboard | ✅ `GET /v1/admin/analytics/business` (balances from the ledger) |
 | Review abuse signals | ✅ Per-user submission limit + repeated-reviewer flag |
-| Support agent tooling | ⬜ The admin portal (`apps/admin`) is still a skeleton |
+| Support agent tooling | ✅ Admin complaints queue + resolution endpoint; `apps/admin` support console for complaints, refunds and verification |
 
 ---
 
@@ -38,7 +38,9 @@ implemented and asserted.
 | `RefundFlowTest` | ✅ 2 — file → duplicate refused → staff queue → approve → booking `REFUNDED` → review-after-refund refused → second decision refused; and stranger cannot request |
 | `ComplaintEscalationTest` | ✅ 2 — CRITICAL suspends (asserted in the database) and pages; MEDIUM is the control |
 | `AnalyticsEndpointsTest` | ✅ 1 — technical/business shape to staff, 403 to a customer |
-| Full backend suite | ✅ **149/149** on a fresh `popelry_test` |
+| `AdminComplaintQueueTest` | ✅ 1 — staff queue + resolution; customer refused; closing needs a note; closed is not reopened |
+| `apps/admin` | ✅ **31** tests, eslint + `tsc --noEmit` + `next build` green (complaints/refunds/verification console) |
+| Full backend suite | ✅ **150/150** on a fresh `popelry_test` |
 
 ---
 
@@ -53,6 +55,10 @@ implemented and asserted.
   the ledger.
 - **`analytics/`** — `TechnicalAnalyticsService` and `BusinessAnalyticsService`, both read-only
   aggregates of the owning tables. Balances come from the ledger, never from summing `payments`.
+- **`apps/admin` support console** — `lib/support.ts` typed client + same-origin proxy routes for
+  the complaints, refund-request and verification queues, with complaint resolution and refund
+  approval/rejection. The refund action sends a boolean and a note, never an amount, so the console
+  cannot choose how much money moves.
 
 ## Defect fixed
 
@@ -68,10 +74,11 @@ by D3's end-to-end test; the full suite confirms the money path is otherwise unc
 
 | # | Item | Why it is open |
 |---|---|---|
-| 1 | **Support tooling in `apps/admin`** | The operational views for complaints, refunds and experts are not built. The backend endpoints they need exist |
-| 2 | **Real paging adapter** | The `OnCallPager` seam and a local adapter exist; a PagerDuty/Opsgenie adapter needs an account |
+| 1 | **Real paging adapter** | The `OnCallPager` seam and a local adapter exist; a PagerDuty/Opsgenie adapter needs an account |
+| 2 | **Admin authentication** | The console proxies with `ADMIN_DEV_TOKEN` or a session cookie; the OIDC callback that sets the cookie is still a placeholder |
 
 ---
 
-*The trust and support backend is complete and tested. What remains is presentation (the admin
-portal) and one operations adapter (paging), neither of which changes the backend contract.*
+*The trust and support stage is complete and tested end to end. What remains is one operations
+adapter (paging) and the console's real sign-in wiring, neither of which changes the backend
+contract.*

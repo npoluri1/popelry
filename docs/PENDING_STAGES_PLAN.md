@@ -61,7 +61,7 @@ legal sign-off, or operations, and cannot be closed by writing code. Those are m
 | D4 ✅ | Technical analytics endpoint | `GET /v1/admin/analytics/technical` returns real aggregates |
 | D5 ✅ | Business analytics endpoint | `GET /v1/admin/analytics/business` returns real aggregates |
 | D6 ✅ | Review abuse signals | Submission rate limit / anomaly flag asserted |
-| D7 | Support tooling in `apps/admin` | Operational views for complaints, refunds and experts — **backend done, admin UI still open** |
+| D7 ✅ | Support tooling in `apps/admin` | Operational views for complaints, refunds and experts — admin complaints queue endpoint + support console |
 
 ## Wave E — Stage 9: Security, privacy, compliance
 
@@ -143,7 +143,10 @@ legal sign-off, or operations, and cannot be closed by writing code. Those are m
 | 2026-10-01 | **D6** review abuse | Per-user `enforceReview` rate limit + a repeated-reviewer flag (`ReviewAbuseGuard`). `ReviewAbuseGuardTest` |
 | 2026-10-01 | **Defect fixed** | Refunding a `COMPLETED` booking hit an illegal transition that was caught *inside* the transaction, marking it rollback-only and rolling back the refund itself. `moveBookingToRefunded` now checks legality before transitioning, and `COMPLETED`/`IN_PROGRESS` → `REFUNDED` are legal. Found by D3's test |
 | 2026-10-01 | Verification | backend **149/149** on a fresh `popelry_test` · migration V12 applied clean |
-| 2026-10-01 | Next up | **D7** admin support UI in `apps/admin`, then **Wave E** (Stage 9 security/privacy). External: WebRTC provider + DPA, FCM/APNs credentials + DPA |
+| 2026-10-01 | **D7** Support tooling | New `GET/POST /v1/admin/complaints` (queue + resolution, `AdminComplaintQueueTest`). `apps/admin` support console: typed `lib/support.ts` client, same-origin proxy routes, complaints/refunds/verification views with migration-safe actions, nav. admin **31 tests**, lint+typecheck+`next build` green |
+| 2026-10-01 | Verification | backend **150/150** on a fresh `popelry_test` · admin **31** (lint, typecheck, build) · realtime **46** |
+| 2026-10-01 | Git | initial commit `a86f872` on `main`; remote `origin` set |
+| 2026-10-01 | Next up | **Wave E** (Stage 9 security/privacy) — E1 retention jobs, E2 DSAR export/erasure, E3 blocking CI security gates, E4 incident runbooks, E5 emergency-number verification. External: WebRTC provider + DPA, FCM/APNs credentials + DPA |
 
 ### Defect found in the Stage 0–5 E2E pass — **fixed 2026-10-01**
 
