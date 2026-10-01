@@ -1,0 +1,349 @@
+spring:
+  application:
+    name: popelry-backend
+
+  datasource:
+    # No password here. Resolved from the environment in every deployed
+    # environment; the default exists only so a developer can run locally.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/popelry}
+    username: ${SPRING_DATASOURCE_USERNAME:popelry}
+    password: ${SPRING_DATASOURCE_PASSWORD:popelry}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN:5}
+      connection-timeout: 10000
+      # The database has no route to the internet. A connection that hangs
+      # rather than failing fast will exhaust the pool and take down the service.
+      validation-timeout: 3000
+      max-lifetime: 1200000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate must never write to it — a
+      # `ddl-auto: update` in a production profile is how a ledger becomes
+      # silently mutable.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+        query:
+          in_clause_parameter_padding: true
+    # Second-level cache off deliberately. Balances come from the ledger, not
+    # from a cache that can be stale when money is involved.
+
+  flyway:
+    enabled: true
+    # A migration that has been applied is immutable. Repairing history by
+    # rewriting a checksum is an unrecoverable audit problem, so this is on.
+    validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_TLS:false}
+      timeout: 3s
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300s
+      cache-null-values: false
+
+  # No `security.oauth2.resourceserver.jwt` block. We are the issuer, so the
+  # decoder is built in-process from the signing key (JwtConfiguration) and
+  # nothing is fetched over HTTP. The block that used to be here pointed
+  # jwk-set-uri at http://localhost:8080/.well-known/jwks.json — this service's
+  # own address. Auth had therefore never worked: the decoder tried to read a
+  # JWK set from an endpoint that did not exist. See AuthProperties for the full
+  # history; the practical rule is that a verifier must never dial the issuer to
+  # verify the issuer's own tokens.
+
+  servlet:
+    multipart:
+      # Uploads go straight to S3 via presigned URL, so the backend should
+      # never be receiving a large body. This is a backstop, not a feature.
+      max-file-size: 2MB
+      max-request-size: 4MB
+
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      # An unknown field in a payment request is a client bug or a probe. Failing
+      # is safer than silently ignoring a field someone believed was honoured.
+      fail-on-unknown-properties: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  forward-headers-strategy: framework
+  tomcat:
+    max-threads: ${TOMCAT_MAX_THREADS:200}
+    # Bound the accept queue. Unbounded queues turn a load spike into memory
+    # pressure and a slow recovery instead of a fast, visible failure.
+    accept-count: 100
+    max-connections: 8192
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Health and metrics only. Never env, beans, configprops or heapdump on
+        # a reachable endpoint.
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
+  metrics:
+    tags:
+      application: popelry-backend
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLE_RATE:0.1}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:false}
+  show-actuator: false
+
+# Application settings. Anything environment-specific is configuration, not code —
+# adding a country means a row, not a deploy.
+popelry:
+  auth:
+    issuer: ${JWT_ISSUER:https://api.popelry.com}
+    audience: ${JWT_AUDIENCE:popelry-api}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    mfa-token-ttl: 5m
+    max-login-failures: 5
+    lockout-duration: 15m
+    key:
+      id: ${JWT_KEY_ID:dev-1}
+      # Supply from Secrets Manager in every deployed environment. Blank means
+      # "generate a throwaway key", which is local-only.
+      private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+      private-key-file: ${JWT_PRIVATE_KEY_FILE:}
+    password:
+      bcrypt-strength: 12
+      min-length: 10
+    otp:
+      # HMAC pepper for stored OTP codes. Required outside local.
+      pepper: ${OTP_PEPPER:}
+      length: 6
+      ttl: 5m
+      resend-after: 60s
+      max-attempts: 5
+      hourly-request-limit: 5
+    mfa:
+      issuer: popelry
+      # Base64 AES-256 key for TOTP secret encryption. Required outside local.
+      secret-key: ${MFA_SECRET_KEY:}
+      totp-digits: 6
+      totp-period-seconds: 30
+      mandatory-roles: EXPERT,ADMIN,SUPER_ADMIN,COMPLIANCE
+    webauthn:
+      rp-id: ${WEBAUTHN_RP_ID:localhost}
+      rp-name: popelry
+      origins: ${WEBAUTHN_ORIGINS:http://localhost:3000}
+      allow-untrusted-attestation: true
+    # Local-only. Mints a token for a developer without an identity provider.
+    # Off unless a shared secret is supplied, so it cannot be enabled by a bare
+    # boolean in a deployed environment.
+    dev:
+      token-endpoint-enabled: ${DEV_TOKEN_ENDPOINT_ENABLED:false}
+      token-secret: ${DEV_TOKEN_SECRET:}
+  ai-platform:
+    base-url: ${AI_PLATFORM_URL:http://localhost:8000}
+    internal-key: ${AI_PLATFORM_INTERNAL_KEY:}
+    timeout: 30s
+  # Where the AI platform is told a request came from. The AI service is
+  # internal-only and must not be reachable from the public internet.
+  internal-only: true
+  idempotency:
+    ttl: 24h
+    # Reusing a key with a different payload is an error, not a replay. This is
+    # the double-charge guard, so it is a hard failure rather than a best effort.
+    reject-mismatched-payload: true
+  consultation:
+    # The server meters duration from its own timestamps. The client timer is
+    # display-only and never feeds billing.
+    metering-source: server
+    max-scheduled-booking-days: 90
+  payments:
+    # We accept provider tokens only. Raw card data never reaches this service.
+    capture-method: manual
+    webhook:
+      # HMAC verification secrets. Blank means the scheme refuses every event —
+      # a provider is enabled by setting its secret, never by forgetting it.
+      # Supply from Secrets Manager in every deployed environment.
+      razorpay-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+      stripe-secret: ${STRIPE_WEBHOOK_SECRET:}
+  booking:
+    expiry:
+      # CREATED: payment was never started — short window.
+      # PENDING_PAYMENT: the provider may still confirm — long window so a
+      #   slow webhook never expires a booking whose payment lands late.
+      created-max-age: ${BOOKING_EXPIRY_CREATED_MAX_AGE:30m}
+      pending-payment-max-age: ${BOOKING_EXPIRY_PENDING_MAX_AGE:24h}
+  aws:
+    region: ${AWS_REGION:ap-southeast-1}
+    uploads-bucket: ${UPLOADS_BUCKET:popelry-dev-uploads}
+  rate-limit:
+    anonymous-intake-per-day: 5
+    authenticated-intake-per-day: 50
+    # Free-tier abuse is the most attractive attack surface: it is free to the
+    # attacker and billable to us.
+    booking-per-hour: 10
+
+logging:
+  level:
+    root: INFO
+    com.popelry: ${LOG_LEVEL:INFO}
+    # SQL logging prints bound parameters, which is customer PII into a log
+    # aggregator. Off by default, and the reason is not obvious enough to
+    # leave to chance.
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+logging:
+  level:
+    com.popelry: DEBUG
+popelry:
+  # Browser origins allowed to call the API. The web app does not need this — it
+  # proxies through its own server route handlers — but the mobile web builds
+  # (mobile-rn on :8081, Flutter on :8082) run the calls in the browser and are
+  # subject to the same-origin policy. Only the local profile sets it; a deployed
+  # environment has an empty list and therefore no CORS.
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:8081
+      - http://localhost:8082
+  attachments:
+    # Presigned uploads for chat attachments. The local default points at the
+    # LocalStack S3 from docker-compose, so the whole flow is exercisable with
+    # `make up`. A deployed environment supplies a real bucket and credentials;
+    # a blank bucket makes the presign endpoint refuse rather than hand out a URL
+    # that points nowhere.
+    bucket: ${ATTACHMENTS_BUCKET:popelry-dev-uploads}
+    region: ${AWS_REGION:ap-south-1}
+    endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
+    access-key: ${AWS_ACCESS_KEY_ID:test}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+  internal:
+    # Shared secret for /internal/**. The local value is intentionally the same
+    # literal the AI platform already sends, so local dev keeps working unchanged;
+    # every deployed environment supplies a random secret. A blank value refuses
+    # every internal call rather than accepting an unauthenticated one.
+    service-token: ${INTERNAL_SERVICE_TOKEN:ai-platform}
+  ai-platform:
+    # Must stay overridable: this profile runs both on the host (backend on
+    # localhost) and inside Docker Compose (where the AI platform is reached at
+    # http://ai-platform:8000). Hardcoding localhost here silently ignored the
+    # AI_PLATFORM_URL the compose file sets, so intake failed with a connection
+    # refused that looked like the AI service being down.
+    base-url: ${AI_PLATFORM_URL:http://localhost:8000}
+  auth:
+    # Local-only conveniences. Neither secret is set here, so both are generated
+    # per process and the startup log says so.
+    dev:
+      token-endpoint-enabled: true
+      token-secret: ${DEV_TOKEN_SECRET:local-dev-token-secret}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:postgresql://localhost:5432/popelry_test
+    username: popelry
+    password: test
+management:
+  endpoint:
+    health:
+      show-details: always
+popelry:
+  internal:
+    # The service token the internal endpoints expect. Tests drive /internal/dev
+    # (excluded from the filter) and assert the 403 path for everything else, so
+    # the value has to be set here or every internal read would be refused.
+    service-token: ai-platform
+  ai-platform:
+    # Tests must never call a real provider. The mock is deterministic, which is
+    # what keeps the safety tests from going flaky.
+    base-url: http://localhost:8000
+    internal-key: test-key
+  auth:
+    # Fixed secrets here. Tests must be deterministic, and a generated per-run
+    # pepper would make a stored OTP hash unverifiable across the context restart
+    # that a second test class can trigger.
+    otp:
+      pepper: test-otp-pepper-not-a-secret
+    mfa:
+      secret-key: dGVzdC1tZmEtc2VjcmV0LWtleS0zMmJ5dGVzISE=
+    dev:
+      token-endpoint-enabled: true
+      token-secret: test-dev-token-secret
+  rate-limit:
+    # The suites share one Spring context and one database, so every intake request comes from the
+    # same loopback address. Production limits would make the tests throttle each other and fail
+    # for a reason unrelated to what they assert; enforcement itself is covered by
+    # RateLimitServiceTest, which drives the counter directly.
+    anonymous-intake-per-day: 100000
+    authenticated-intake-per-day: 100000
+    booking-per-hour: 100000
+    chat-messages-per-minute: 100000
+  attachments:
+    # Presigning is offline — the SDK computes the signature locally — so a real
+    # bucket name and static credentials are enough to exercise the whole flow in
+    # a test without any network. The 1 MiB ceiling keeps the reject path cheap.
+    bucket: popelry-test-attachments
+    region: ap-south-1
+    access-key: test-access-key
+    secret-key: test-secret-key
+    max-size-bytes: 1048576
+  payments:
+    webhook:
+      # The signature-verified webhook is the transport the money-path tests drive, so the scheme
+      # must be configured or every signed delivery is refused. "test-razorpay-webhook-secret" is
+      # the constant the tests sign with; a mismatch is a broken suite, not a broken provider.
+      razorpay-secret: test-razorpay-webhook-secret
+      stripe-secret: test-stripe-webhook-secret

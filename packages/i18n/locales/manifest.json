@@ -1,0 +1,84 @@
+{
+  "$comment": [
+    "Canonical locale inventory for the platform. Two consumers must agree with this file:",
+    "  apps/web/src/i18n/routing.ts   — the declared locale list",
+    "  apps/web/src/messages/*.json   — one catalogue per declared locale",
+    "apps/mobile/lib/l10n/ mirrors the key set; it is a Dart stopgap, not an ARB pipeline yet.",
+    "",
+    "authoritativeKeys is the load-bearing part. FSD 2 (Translation Model) and FSD 8.3:",
+    "  'Never silently translate legal or safety instructions - always show the original.'",
+    "Those keys MUST be byte-identical to en.json in every locale. A translated emergency",
+    "instruction or refund policy is a compliance defect, not a localisation win, so the",
+    "enforce-i18n test fails the build if any locale drifts. The UI shows these in English",
+    "by design and labels them as the original text."
+  ],
+  "defaultLocale": "en",
+  "locales": ["en", "hi", "te", "ta", "kn", "ml", "bn", "mr", "zh", "ms"],
+  "pendingLocales": ["kn", "ml", "bn", "mr"],
+  "$commentPending": [
+    "Declared in routing.ts, routed, and served in English. These are Wave-1 language choices that",
+    "have not been translated yet, so a catalogue file is deliberately absent rather than",
+    "present-but-partial. request.ts falls back to English, which is the correct degradation.",
+    "Listing them here makes the gap visible: the enforce-i18n test fails if a locale is neither",
+    "translated nor listed, so 'untranslated' can never become 'accidentally forgotten'."
+  ],
+  "markets": {
+    "IN": {
+      "name": "India",
+      "currency": "INR",
+      "locales": ["en", "hi", "te", "ta", "kn", "ml", "bn", "mr"],
+      "paymentMethods": ["UPI", "cards", "netbanking", "wallets"]
+    },
+    "SG": {
+      "name": "Singapore",
+      "currency": "SGD",
+      "locales": ["en", "zh", "ms", "ta"],
+      "paymentMethods": ["cards", "PayNow"]
+    }
+  },
+  "$commentMarkets": [
+    "The locale set is a UNION, not a per-country list, because en and ta are shared. The same",
+    "URL must resolve for a Telugu customer in Singapore and one in Hyderabad. A per-country list",
+    "would make /ta 404 for one of them."
+  ],
+  "authoritativeKeys": [
+    "nav.legalPending",
+    "ask.disclosure",
+    "ask.hint",
+    "trust.title",
+    "trust.subtitle",
+    "trust.item1Title",
+    "trust.item1Body",
+    "trust.item2Title",
+    "trust.item2Body",
+    "trust.item3Title",
+    "trust.item3Body",
+    "trust.item4Title",
+    "trust.item4Body",
+    "safety.emergencyTitle",
+    "safety.emergencyMessage",
+    "safety.emergencyCode",
+    "safety.offplatformWarning",
+    "safety.aiDisclosureShort",
+    "safety.reportProblem",
+    "legal.terms",
+    "legal.privacy",
+    "legal.cookies",
+    "legal.refundPolicy",
+    "legal.cancellationPolicy",
+    "legal.aiDisclosure",
+    "legal.recordingConsent",
+    "experts.seedNotice",
+    "catalog.fromSeed",
+    "catalog.expertsFromSeed"
+  ],
+  "placeholderPattern": "The FSD is explicit that a missing translation must degrade to readable English, never to a raw key. Locales below 100% coverage are allowed; silent key leakage is not.",
+  "$commentTooling": [
+    "Authoring source: scripts/i18n-generate.mjs. Do not hand-edit the locale catalogues.",
+    "  node scripts/i18n-generate.mjs           regenerate all catalogues",
+    "  node scripts/i18n-generate.mjs --check   fail if committed catalogues are stale (CI)",
+    "The script refuses to write a translated value into an authoritative key, so the FSD §2 rule holds",
+    "even if a translation is authored. apps/web/src/lib/i18n.test.ts independently re-asserts it against",
+    "the committed files, so a manual edit bypassing the script is still caught."
+  ]
+}

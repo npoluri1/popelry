@@ -1,0 +1,64 @@
+name: popelry
+description: popelry — global expert, services and AI platform.
+publish_to: none
+
+version: 0.1.0+1
+
+environment:
+  # Dart SDK. Flutter 3.24 or later.
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management. Riverpod, not Provider: the AI session and call state are
+  # genuinely async and benefit from invalidation.
+  flutter_riverpod: ^2.6.1
+
+  # Networking and auth. dio for interceptors (auth refresh, idempotency keys);
+  # secure storage, never shared preferences, for tokens.
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.2.2
+  uuid: ^4.5.1
+
+  # Realtime (Stage 6). Declared now because the API client already speaks WS.
+  web_socket_channel: ^3.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  mocktail: ^1.0.4
+
+# ---------------------------------------------------------------------------
+# Deliberately not declared yet.
+#
+# Each package below belongs to a stage that has not started, and every one of
+# them pulls a native build (Android SDK, CocoaPods, entitlements). Declaring
+# them now means a checkout cannot build until all of them resolve, which is how
+# a foundation stage ends up blocked on a payment SDK.
+#
+# The previous revision of this file declared two packages that do not exist on
+# pub.dev at all — `webrtc_flutter` (the package is `flutter_webrtc`) and
+# `crashlytics_flutter` (the package is `firebase_crashlytics`) — so
+# `flutter pub get` failed outright and the app could not be built. Add them with
+# their real names when their stage begins:
+#
+#   Stage 5  payments   flutter_stripe, razorpay_flutter
+#   Stage 6  media      image_picker, file_picker, permission_handler
+#   Stage 7  calls      flutter_webrtc, firebase_messaging
+#   Stage 8  ops        firebase_crashlytics
+#   Stage 10 growth     url_launcher
+#   later    geo        geolocator, connectivity_plus
+# ---------------------------------------------------------------------------
+
+flutter:
+  uses-material-design: true
+
+# No `generate: true` and no ARB files yet. The localisation pipeline (gen-l10n
+# plus the en/hi/te/ta/kn/ml/bn/mr catalogues) lands with Stage 2 alongside the
+# server-side `translations` table, so there is one list of keys rather than two.
+# Until then the UI strings live in `lib/l10n/app_strings.dart`, which is a key
+# lookup — not display strings sprinkled through widgets.

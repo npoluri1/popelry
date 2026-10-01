@@ -1,0 +1,177 @@
+name: popelry
+
+# Local development only. Production uses AWS Secrets Manager.
+# Every value here is a throwaway local credential.
+#
+# Variable names match the placeholders in
+# services/backend/src/main/resources/application.yml exactly. A mismatch here is
+# the classic local-works-CI-fails bug, so the names are not abbreviated.
+
+x-backend-env: &backend-env
+  SPRING_PROFILES_ACTIVE: local
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/popelry
+  SPRING_DATASOURCE_USERNAME: popelry
+  SPRING_DATASOURCE_PASSWORD: local-dev-only-not-a-secret
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: local-redis-only
+  AWS_REGION: ap-southeast-1
+  UPLOADS_BUCKET: popelry-uploads
+  AWS_ACCESS_KEY_ID: minioadmin
+  AWS_SECRET_ACCESS_KEY: minioadmin
+  AWS_ENDPOINT_URL: http://localstack:4566
+  JWT_ISSUER: http://localhost:8080
+  AI_PLATFORM_URL: http://ai-platform:8000
+  AI_PLATFORM_INTERNAL_KEY: local-dev-only
+
+x-ai-env: &ai-env
+  ENVIRONMENT: local
+  LLM_PROVIDER: mock
+  BACKEND_URL: http://backend:8080
+  DATABASE_URL: postgresql://popelry:local-dev-only-not-a-secret@postgres:5432/popelry
+  REDIS_URL: redis://:local-redis-only@redis:6379/0
+  # The AI service must never be able to reach the internet in local dev. If a
+  # test needs a real provider, that is a test that should be marked, not one
+  # that should quietly spend money.
+  NO_PROXY: "*"
+
+services:
+  postgres:
+    # pgvector's own image, not postgres:16-alpine. Plain Postgres does not ship
+    # the `vector` extension, so V1's `CREATE EXTENSION vector` fails with
+    # "extension vector is not available" and every migration rolls back. This
+    # was found by running flyway:migrate against a real database, not by
+    # reading the file.
+    image: pgvector/pgvector:pg16
+    container_name: popelry-postgres
+    environment:
+      POSTGRES_DB: popelry
+      POSTGRES_USER: popelry
+      POSTGRES_PASSWORD: local-dev-only-not-a-secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U popelry -d popelry"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+
+  redis:
+    image: redis:7-alpine
+    container_name: popelry-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      # PING returns PONG even with auth required, so an unauthenticated check
+      # passes against a server that rejects every real command.
+      test: ["CMD", "redis-cli", "-a", "local-redis-only", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    command:
+      - redis-server
+      - --requirepass
+      - local-redis-only
+      - --appendonly
+      - "yes"
+
+  # S3-compatible object storage for local dev.
+  #
+  # This was MinIO (minio/minio + minio/mc). On 2026-09-11 MinIO deleted those
+  # repositories from Docker Hub when it archived the community edition, so
+  # `docker compose up` failed with "pull access denied" for every fresh
+  # machine. LocalStack's S3 speaks the same API, and the backend only ever
+  # sees an endpoint URL — production still uses real S3.
+  #
+  # Pinned to 4.14.0 by digest: from 2026.03.0 LocalStack merged Community and
+  # Pro into one image that refuses to start without LOCALSTACK_AUTH_TOKEN
+  # (exit 55). 4.14.0 (2026-02-26) is the last release that boots unauthenticated.
+  # Local development only — revisit before this ever reaches CI or a deploy.
+  localstack:
+    image: localstack/localstack:4.14.0@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
+    container_name: popelry-localstack
+    environment:
+      SERVICES: s3
+      DEFAULT_REGION: ap-southeast-1
+    ports:
+      - "4566:4566"
+    volumes:
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      # /dev/tcp, not curl: keeps the check to what the image guarantees.
+      test: ["CMD", "bash", "-c", "timeout 5s bash -c ':> /dev/tcp/127.0.0.1/4566' || exit 1"]
+      interval: 5s
+      timeout: 6s
+      retries: 20
+      start_period: 10s
+
+  # One-shot: creates the private uploads bucket. Public access is blocked, so
+  # uploads are only reachable by presigned URL from the backend.
+  s3-init:
+    image: localstack/localstack:4.14.0@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      # awslocal targets localhost:4566 by default, which is this one-shot
+      # container, not the LocalStack service. Without this the bucket creation
+      # fails with "Could not connect to the endpoint URL" and the backend
+      # later starts against a missing bucket.
+      LOCALSTACK_HOST: localstack:4566
+    entrypoint: >
+      /bin/bash -c "
+      set -e;
+      awslocal s3 mb s3://popelry-uploads || true;
+      awslocal s3api put-bucket-policy --bucket popelry-uploads --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::popelry-uploads\",\"arn:aws:s3:::popelry-uploads/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}';
+      echo 'Buckets ready';
+      "
+
+  # --- Application services -------------------------------------------
+  # Not started by `make up` (which is infrastructure only). Start them with
+  # `make up-apps` when you want the full stack in containers.
+
+  backend:
+    profiles: [apps]
+    build:
+      context: ../../services/backend
+    container_name: popelry-backend
+    environment: *backend-env
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
+
+  ai-platform:
+    profiles: [apps]
+    build:
+      context: ../../services/ai-platform
+    container_name: popelry-ai-platform
+    environment: *ai-env
+    ports:
+      # Bound to loopback. The AI service is internal-only in every environment;
+      # exposing it here would make that false in dev and habitually true in prod.
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      backend:
+        condition: service_started
+
+volumes:
+  postgres-data:
+  redis-data:
+  localstack-data:

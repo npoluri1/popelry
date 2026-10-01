@@ -1,0 +1,46 @@
+# gitleaks configuration.
+#
+# The default ruleset is kept (`useDefault = true`); the entries below suppress
+# only intentional fixtures that the default rules cannot tell from real
+# material. Each allowlist is scoped to a single file + rule, or to an exact
+# value, so it cannot mask a genuine secret introduced later.
+
+[extend]
+useDefault = true
+
+# The signing-key provider declares the PEM header/footer as string constants to
+# detect an erroneously pasted key. The `private-key` rule matches the literal
+# header, so it fires on the constant rather than on any key material.
+[[allowlists]]
+description = "PEM header/footer constants in SigningKeyProvider are not key material."
+paths = ['''services/backend/src/main/java/com/popelry/platform/auth/SigningKeyProvider\.java''']
+targetRules = ["private-key"]
+
+# A fake JWT that exists only to prove the PII redactor removes bearer tokens.
+[[allowlists]]
+description = "Synthetic JWT fixture used by the redaction tests."
+paths = ['''services/ai-platform/tests/test_safety\.py''']
+targetRules = ["jwt"]
+
+# The `test` profile carries fixed fixture secrets so the suite is deterministic.
+# Scoped to the exact fixture value, not the whole file, so a real secret added
+# to application.yml is still caught.
+[[allowlists]]
+description = "Fixed test-profile fixture secret in application.yml."
+regexes = ['''dGVzdC1tZmEtc2VjcmV0LWtleS0zMmJ5dGVzISE=''']
+
+# Installed dependencies and generated build output are not repository content
+# and are git-ignored, so CI (which scans git history) never sees them. This
+# entry only keeps a whole-tree `gitleaks --no-git` run clean, where those
+# directories would otherwise dominate the report.
+[[allowlists]]
+description = "Dependencies and generated build output are not source."
+paths = [
+  '''node_modules/''',
+  '''\.venv/''',
+  '''site-packages/''',
+  '''\.next/''',
+  '''\.dart_tool/''',
+  '''(^|/)build/''',
+  '''(^|/)target/''',
+]

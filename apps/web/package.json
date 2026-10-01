@@ -1,0 +1,38 @@
+{
+  "name": "popelry-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "popelry public web — Next.js for SEO, not Flutter Web",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "i18n": "node ../../scripts/i18n-generate.mjs",
+    "i18n:check": "node ../../scripts/i18n-generate.mjs --check",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.59.20",
+    "next": "16.3.6",
+    "next-intl": "4.14.7",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.6",
+    "prettier": "3.3.3",
+    "typescript": "5.6.3",
+    "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

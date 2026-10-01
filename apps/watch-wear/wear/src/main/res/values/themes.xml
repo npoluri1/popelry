@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wear surfaces are dark by default; the Compose theme supplies colours, so
+         this only has to give the activity a black window and no action bar. -->
+    <style name="Theme.PopelryWear" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

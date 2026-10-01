@@ -1,0 +1,1684 @@
+openapi: 3.1.0
+
+info:
+  title: popelry API
+  version: 0.1.0
+  description: |
+    Global Expert + Services + AI Platform. India + Singapore MVP.
+
+    ## Contract rules
+
+    Error codes are part of this contract. Clients branch on `error.code`, never
+    on `error.message`. Renaming a code is a breaking change.
+
+    `/v1` freezes once a pilot is live. Breaking changes go to `/v2`;
+    additive changes ship in `/v1`.
+
+    Every money-touching endpoint requires an `Idempotency-Key` header. A
+    retried request returns the original result, never a second charge.
+
+    Monetary values are integers in minor units (paise, cents) with an explicit
+    currency. No floats anywhere in the money path.
+
+  contact:
+    name: popelry platform team
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://api.popelry.com/v1
+    description: Production
+  - url: https://api.staging.popelry.com/v1
+    description: Staging
+  - url: http://localhost:8080/v1
+    description: Local
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: auth
+    description: Authentication, session lifecycle, MFA
+  - name: profile
+    description: User profile and preferences
+  - name: privacy
+    description: Consent, data export, erasure
+  - name: catalog
+    description: Countries, cities, categories, skills
+  - name: ai
+    description: Intake, matching, translation, summary
+  - name: experts
+    description: Expert profiles, documents, verification, earnings
+  - name: bookings
+    description: Booking lifecycle
+  - name: payments
+    description: Payments, refunds, ledger
+  - name: trust
+    description: Reviews and complaints
+  - name: admin
+    description: Operations. Requires MFA.
+
+paths:
+  /pricing/estimate:
+    get:
+      tags: [payments]
+      summary: Consultation cost estimate (E1)
+      description: |
+        The rate a booking will be charged at, resolved before any booking exists,
+        from the same ExpertPriceResolver the booking path uses. Public, because
+        the expert profile it belongs to is public. Display-only: the booking
+        re-prices server-side and no request body carries an amount. A missing rule
+        is PRICING_NOT_CONFIGURED, never zero.
+      security: []
+      parameters:
+        - name: expert_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: minutes
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 480, default: 30 }
+        - name: pricing_model
+          in: query
+          required: false
+          schema: { type: string, enum: [PER_MINUTE, FIXED] }
+        - name: consultation_type
+          in: query
+          required: false
+          schema: { type: string, example: CHAT }
+      responses:
+        '200':
+          description: Server-resolved estimate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      expert_id: { type: string }
+                      pricing_model: { type: string }
+                      unit_price_minor: { type: integer }
+                      quantity: { type: integer }
+                      gross_minor: { type: integer }
+                      tax_minor: { type: integer }
+                      total_minor: { type: integer }
+                      currency: { type: string }
+                      source: { type: string }
+                      resolved_from: { type: string }
+        '400':
+          description: Validation error, or PRICING_NOT_CONFIGURED
+        '404':
+          description: No such published expert
+
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Register
+      description: |
+        Onboarding stays minimal — country, language, city, interests,
+        notification preference. Do not ask 30 questions before first use.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/DuplicateRequest'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Login
+      description: |
+        Enumeration-safe. An unknown user and a wrong password produce an
+        identical error with comparable timing.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [country_code, identifier, password]
+              properties:
+                country_code: { type: string, minLength: 2, maxLength: 2, example: SG }
+                identifier: { type: string, example: user@example.com }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Refresh tokens
+      description: |
+        Rotates the refresh token on every use. Presenting an already-rotated
+        token indicates replay and revokes the entire token family.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        '200':
+          description: Rotated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: |
+            `UNAUTHENTICATED` if the token is invalid or expired.
+            `REFRESH_TOKEN_REUSE` if replay is detected — the whole family is revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/mfa/enable:
+    post:
+      tags: [auth]
+      summary: Enable MFA
+      description: Mandatory for EXPERT, ADMIN, SUPER_ADMIN and COMPLIANCE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              properties:
+                method: { type: string, enum: [TOTP, WEBAUTHN] }
+      responses:
+        '200':
+          description: Challenge issued
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /auth/otp/request:
+    post:
+      tags: [auth]
+      summary: Request a one-time password
+      description: |
+        Attempt-limited and rate-limited per number. The stored code is an HMAC keyed
+        by a server-side pepper, never a plain hash — six digits are enumerated in a
+        millisecond otherwise.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [country_code, phone]
+              properties:
+                country_code: { type: string, minLength: 2, maxLength: 2, example: IN }
+                phone: { type: string, example: '+919876543210' }
+                purpose: { type: string, enum: [LOGIN, REGISTER, VERIFY_PHONE], default: LOGIN }
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      expires_in: { type: integer, example: 300 }
+                      resend_after: { type: integer, example: 60 }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/otp/verify:
+    post:
+      tags: [auth]
+      summary: Verify a one-time password
+      description: |
+        Single use, and the challenge is exhausted after five wrong attempts, so the
+        six-digit space cannot be searched.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [country_code, phone, otp]
+              properties:
+                country_code: { type: string, minLength: 2, maxLength: 2 }
+                phone: { type: string }
+                otp: { type: string, example: '123456' }
+                purpose: { type: string, enum: [LOGIN, REGISTER, VERIFY_PHONE], default: LOGIN }
+      responses:
+        '200':
+          description: Verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /auth/social:
+    post:
+      tags: [auth]
+      summary: Sign in with Google or Apple
+      description: |
+        The provider `id_token` is verified against the provider's JWK set, including
+        the `aud` claim against the configured client ids. An unverified email is not
+        used to merge accounts.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, id_token, country_code]
+              properties:
+                provider: { type: string, enum: [GOOGLE, APPLE] }
+                id_token: { type: string }
+                country_code: { type: string, minLength: 2, maxLength: 2 }
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '503':
+          description: '`SERVICE_UNAVAILABLE` — the provider is not configured on this environment.'
+
+  /auth/mfa/confirm:
+    post:
+      tags: [auth]
+      summary: Confirm MFA enrolment
+      description: 'The first valid code proves the authenticator holds the secret; only then is `mfa_enabled` set.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, example: '123456' }
+      responses:
+        '200':
+          description: Enrolled
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /auth/mfa/verify:
+    post:
+      tags: [auth]
+      summary: Complete MFA step-up
+      description: |
+        Called with the `mfa_token` from a `401 MFA_REQUIRED` response, not with a
+        session. The token carries a distinct audience, so it cannot be presented as an
+        access token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mfa_token, code]
+              properties:
+                mfa_token: { type: string }
+                code: { type: string, example: '123456' }
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: |
+            `UNAUTHENTICATED` if the code is wrong, already used, or the challenge
+            expired. `MFA_REQUIRED` if no authenticator is enrolled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /auth/sessions:
+    get:
+      tags: [auth]
+      summary: Active sessions
+      description: One entry per refresh-token family. A family is the unit a user can revoke.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        session_id: { type: string, format: uuid }
+                        issued_at: { type: string, format: date-time }
+                        expires_at: { type: string, format: date-time }
+                        user_agent: { type: string, nullable: true }
+                        country_code: { type: string, nullable: true }
+                        current: { type: boolean }
+
+  /auth/sessions/{session_id}:
+    delete:
+      tags: [auth]
+      summary: Revoke a session
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Revoked
+        '403':
+          description: '`RESOURCE_NOT_IN_SCOPE` — that session belongs to another user.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /profile:
+    get:
+      tags: [profile]
+      summary: Own profile
+      description: |
+        The user id comes from the token, never from the path. There is deliberately no
+        `/profile/{user_id}` — reading another user is an admin concern.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Profile' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    patch:
+      tags: [profile]
+      summary: Update own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name: { type: string, maxLength: 120 }
+                preferred_language: { type: string }
+                preferred_city_id: { type: string, format: uuid }
+                timezone: { type: string }
+                notification_prefs: { type: object }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Profile' }
+
+  /catalog/countries:
+    get:
+      tags: [catalog]
+      summary: Active countries
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CountryConfig' }
+
+  /catalog/countries/{code}:
+    get:
+      tags: [catalog]
+      summary: Country configuration
+      description: |
+        Adding UAE is a row in `country_config`, not a code change. Currency,
+        tax, payment provider, emergency numbers and enabled categories are all
+        configuration.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 2 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/CountryConfig' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /catalog/categories:
+    get:
+      tags: [catalog]
+      summary: Category tree
+      description: |
+        The whole tree — categories with their subcategories and the services
+        under each — in one response, localized. Falls back
+        `locale → en → humanised key` rather than rendering an empty label.
+
+        Anonymous. The tree is configuration: an administrator adds a category,
+        a subcategory, a service or a translation through `/admin/catalog/*` and
+        it appears here with no deployment.
+      security: []
+      parameters:
+        - name: country_code
+          in: query
+          schema: { type: string, example: IN }
+        - name: locale
+          in: query
+          schema: { type: string, example: te }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CategoryNode' }
+
+  /catalog/skills:
+    get:
+      tags: [catalog]
+      summary: Skills in a category
+      security: []
+      parameters:
+        - { name: category_id, in: query, schema: { type: string, format: uuid } }
+        - { name: locale, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        key: { type: string, example: electrical }
+                        name: { type: string }
+
+  /admin/catalog/categories:
+    post:
+      tags: [admin]
+      summary: Create a category
+      description: |
+        **This is the "configuration, never code" path** (FSD non-negotiable 9).
+        Creating a category is a row; the public tree and every client pick it up
+        with no deploy.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, sort_order]
+              properties:
+                key: { type: string, pattern: '^[A-Z0-9_]+$', example: HOME_SERVICES }
+                sort_order: { type: integer }
+                requires_verification: { type: boolean, default: true }
+                is_regulated: { type: boolean, default: false }
+                icon: { type: string, nullable: true }
+      responses:
+        '201':
+          description: Created
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/DuplicateRequest'
+
+  /intake:
+    post:
+      tags: [ai]
+      summary: AI intake and matching
+      description: |
+        The front door. Classifies the request into intent, category,
+        subcategory, location, language, urgency and required skills, then
+        returns a **ranked, explained** list of eligible experts — "describe a
+        problem, get the right expert" in one call.
+
+        Anonymous on purpose: the free tier exists so someone can find out
+        whether this platform can solve their problem before creating an
+        account. Per-IP rate limiting is the cost of that decision.
+
+        Model output is a **proposal**. It decides what the request is *about*
+        and nothing else — it cannot choose an expert, set a price, or alter who
+        is eligible. Every key it returns is re-validated against the live
+        catalogue server-side before use, so a hallucinated category narrows the
+        candidate pool to nothing instead of inventing supply.
+
+        **Safety runs first and halts the flow.** A genuine emergency is a
+        `422 EMERGENCY_DETECTED`, not a 200 with a flag: there is no
+        classification, no ranking and no expert, and a client that treated it as
+        success would render an empty expert list next to an ambulance number.
+        The market's contacts come from `country_config`, never from the client.
+
+        Attachments are reserved in the contract and **not implemented**: the
+        endpoint accepts text only.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 10000, example: 'నా ఇంట్లో విద్యుత్ వైరింగ్ సరిచేయాలి' }
+                locale: { type: string, default: en, maxLength: 10 }
+                country_code: { type: string, default: IN, maxLength: 2 }
+                city: { type: string, maxLength: 120, nullable: true }
+      responses:
+        '200':
+          description: Classified, with a ranked and explained expert list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { $ref: '#/components/schemas/IntakeResponse' }
+        '422':
+          description: |
+            `EMERGENCY_DETECTED`, `SAFETY_BLOCKED` or `VALIDATION_ERROR`. The
+            emergency case carries `error.details.escalation` with the market's
+            contacts, so the client can render the numbers to call.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+
+  /internal/match:
+    post:
+      tags: [ai]
+      summary: Rank experts (internal, not publicly routed)
+      x-internal: true
+      description: |
+        **Internal only, and not exposed on the public server.** This is the AI
+        platform's ranking engine. It is on the internal network because ranking
+        needs the candidate pool that only the backend can assemble, and a public
+        ranking endpoint would be a public directory of everybody on the
+        platform.
+
+        Callers reach it indirectly: `POST /intake` gathers the pool, calls this,
+        and returns the result under `matching`.
+
+        Deterministic — the same request always produces the same order. The
+        weights are returned with the result so a client can display the
+        arithmetic it was scored on. Hard filters (verified, market, language)
+        run **before** scoring, so an unverified expert is excluded rather than
+        penalised, and a trust score cannot outvote a credential requirement.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requirement, candidates, request_id]
+              properties:
+                requirement:
+                  type: object
+                  properties:
+                    skills:
+                      type: array
+                      items: { type: string }
+                    language: { type: string, nullable: true }
+                    urgency: { type: string, enum: [LOW, NORMAL, HIGH, EMERGENCY] }
+                    country_code: { type: string }
+                    city: { type: string, nullable: true }
+                    category_key: { type: string, nullable: true }
+                    max_price_minor: { type: integer, nullable: true }
+                candidates:
+                  type: array
+                  maxItems: 60
+                  items: { type: object }
+      responses:
+        '200':
+          description: Ranked experts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ranked:
+                    type: array
+                    items: { $ref: '#/components/schemas/MatchedExpert' }
+                  considered: { type: integer }
+                  no_supply: { type: boolean }
+                  weights:
+                    type: object
+                    additionalProperties: { type: number }
+
+  /experts:
+    get:
+      tags: [experts]
+      summary: Search experts
+      description: |
+        Anonymous and allowlisted by explicit path in the security config, not
+        by a prefix rule, so an owner or admin route added under `/experts`
+        cannot accidentally become public.
+
+        Only **active, verified, published** profiles are returned. An expert
+        appearing here has passed identity and qualification checks by
+        construction — there is no unverified row a client has to filter out.
+
+        Reminder for clients: `response_rate` and `repeat_customer_rate` are
+        **percentages (0–100)** on this endpoint, unlike the ranking engine's
+        `trust` component, which is a 0–1 fraction.
+      security: []
+      parameters:
+        - { name: category_id, in: query, schema: { type: string, format: uuid } }
+        - { name: category, in: query, schema: { type: string, example: HOME_SERVICES }, description: 'Category key. What a category URL carries, so the browse path is one request.' }
+        - { name: skill_id, in: query, schema: { type: string, format: uuid } }
+        - { name: language, in: query, schema: { type: string } }
+        - { name: country_code, in: query, schema: { type: string } }
+        - { name: available_now, in: query, schema: { type: boolean } }
+        - { name: price_max_minor, in: query, schema: { type: integer } }
+        - { name: min_rating, in: query, schema: { type: number } }
+        - { name: locale, in: query, schema: { type: string, default: en } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      experts:
+                        type: array
+                        items: { $ref: '#/components/schemas/ExpertCard' }
+                      limit: { type: integer }
+                      offset: { type: integer }
+
+  /experts/{expert_id}:
+    get:
+      tags: [experts]
+      summary: Expert profile
+      description: Anonymous. The full profile, with the trust breakdown and its components.
+      security: []
+      parameters:
+        - { name: expert_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: locale, in: query, schema: { type: string, default: en } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Expert' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /experts/{expert_id}/availability:
+    get:
+      tags: [experts]
+      summary: Expert availability
+      description: |
+        Anonymous. Recurring weekly slots plus the self-expiring presence window.
+        Presence is clamped to 15–240 minutes and compared against `now()` in the
+        query, so an expert whose client crashed is not "available now" forever.
+      security: []
+      parameters:
+        - { name: expert_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+
+  /experts/me:
+    get:
+      tags: [experts]
+      summary: Own expert profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Expert' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags: [experts]
+      summary: Update own profile
+      responses:
+        '200':
+          description: OK
+
+  /experts/me/publish:
+    post:
+      tags: [experts]
+      summary: Publish the profile
+      description: |
+        **Refuses an incomplete profile rather than publishing one.** Headline,
+        skills, languages and pricing must all be present, and the verification
+        claims must be approved. Publication is a state transition with
+        preconditions, not a boolean flag.
+      responses:
+        '200':
+          description: Published
+        '422':
+          $ref: '#/components/responses/BusinessRuleError'
+
+  /experts/me/slots:
+    get:
+      tags: [experts]
+      summary: Own availability slots
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [experts]
+      summary: Add a recurring slot
+      description: A duplicate `(expert, day, start, end)` is a constraint violation, not a silent second slot.
+      responses:
+        '201':
+          description: Created
+
+  /experts/me/available-now:
+    post:
+      tags: [experts]
+      summary: Go available now
+      description: Presence, clamped to 15–240 minutes and self-expiring.
+      responses:
+        '200':
+          description: OK
+    delete:
+      tags: [experts]
+      summary: Go offline
+      responses:
+        '204':
+          description: No content
+
+  /experts/me/verifications:
+    get:
+      tags: [experts]
+      summary: Own verification claims
+      description: The caller's claims and the decision on each.
+      responses:
+        '200':
+          description: OK
+
+  /admin/experts/pending-verification:
+    get:
+      tags: [admin]
+      summary: Verification queue
+      description: |
+        Requires `expert:verify`. An expert cannot verify themselves: `VERIFIED`
+        is *derived* from approved claims, and a claim is decided here.
+      parameters:
+        - { name: include_claimed, in: query, schema: { type: boolean, default: false } }
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        '200':
+          description: OK
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/experts/verifications/{verification_id}/claim:
+    post:
+      tags: [admin]
+      summary: Claim a verification
+      description: Claiming prevents two admins deciding the same claim.
+      parameters:
+        - { name: verification_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+        '409':
+          $ref: '#/components/responses/DuplicateRequest'
+
+  /admin/experts/{expert_id}/verifications/{verification_id}/decision:
+    post:
+      tags: [admin]
+      summary: Decide a verification claim
+      parameters:
+        - { name: expert_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: verification_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+
+  /experts/me/earnings:
+    get:
+      tags: [experts]
+      summary: Earnings
+      description: |
+        Every figure is read from the double-entry ledger. Balances are never
+        summed from the UI transaction list.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/EarningsSummary' }
+
+  /bookings:
+    post:
+      tags: [bookings]
+      summary: Create a booking
+      description: |
+        Requires an `Idempotency-Key` header. A retry returns the original
+        booking, never a duplicate.
+
+        Price is computed server-side from the pricing engine. A client-sent
+        amount is discarded, not validated.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expert_id, consultation_type, pricing_model]
+              properties:
+                expert_id: { type: string, format: uuid }
+                consultation_type: { type: string, enum: [CHAT, AUDIO, VIDEO, SCHEDULED, PROJECT] }
+                scheduled_start: { type: string, format: date-time }
+                pricing_model: { type: string, enum: [PER_MINUTE, FIXED] }
+                category_id: { type: string, format: uuid }
+                problem_description: { type: string, maxLength: 4000 }
+                ai_session_id: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Booking' }
+        '400':
+          $ref: '#/components/responses/BusinessRuleError'
+        '403':
+          description: '`EXPERT_NOT_VERIFIED` — the expert is not verified for this category.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          $ref: '#/components/responses/DuplicateRequest'
+
+  /bookings/{id}/accept:
+    post:
+      tags: [bookings]
+      summary: Expert accepts
+      description: 'Moves PAID to CONFIRMED. Transitions are server-enforced; the client may only request them.'
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+      responses:
+        '200':
+          description: Accepted
+        '400':
+          $ref: '#/components/responses/BusinessRuleError'
+
+  /bookings/{id}/complete:
+    post:
+      tags: [bookings]
+      summary: Complete a consultation
+      description: |
+        The server computes the metered duration from its own timestamps. A
+        client-submitted duration is ignored — the mobile timer is display-only.
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+      responses:
+        '200':
+          description: Completed
+        '400':
+          $ref: '#/components/responses/BusinessRuleError'
+
+  /payments:
+    post:
+      tags: [payments]
+      summary: Create a payment
+      description: |
+        Requires an `Idempotency-Key` header.
+
+        The client tokenizes with the payment provider. We accept only the
+        resulting token and never receive or store raw card data, which keeps
+        PCI scope minimal.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_minor, currency, payment_method]
+              properties:
+                booking_id: { type: string, format: uuid }
+                amount_minor: { type: integer, minimum: 0, example: 2000 }
+                currency: { type: string, minLength: 3, maxLength: 3, example: INR }
+                provider: { type: string, enum: [RAZORPAY, STRIPE] }
+                payment_method:
+                  type: object
+                  required: [type, token]
+                  properties:
+                    type: { type: string, enum: [TOKEN] }
+                    token: { type: string, description: 'Provider-issued token. Never a raw PAN.' }
+      responses:
+        '201':
+          description: Payment initiated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Payment' }
+        '409':
+          description: |
+            `DUPLICATE_REQUEST` when the key is reused with a different payload.
+            This is the double-charge guard.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /refunds:
+    post:
+      tags: [payments]
+      summary: Request a refund
+      description: |
+        Requires SUPPORT, COMPLIANCE or ADMIN role. The refund amount and
+        eligibility are decided server-side per the cancellation policy — a
+        client never asserts a refund amount.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_id, amount_minor, reason]
+              properties:
+                payment_id: { type: string, format: uuid }
+                amount_minor: { type: integer, minimum: 1 }
+                reason:
+                  type: string
+                  enum: [TECHNICAL_FAILURE, EXPERT_NO_SHOW, CUSTOMER_CANCELLATION, DUPLICATE_PAYMENT, SERVICE_DISPUTE, UNAUTHORIZED]
+      responses:
+        '201':
+          description: Requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Refund' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /reviews:
+    post:
+      tags: [trust]
+      summary: Review a completed booking
+      description: |
+        Only on COMPLETED bookings. Self-review and duplicates are rejected
+        server-side and by database constraints.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booking_id, overall_rating]
+              properties:
+                booking_id: { type: string, format: uuid }
+                expertise_rating: { type: integer, minimum: 1, maximum: 5 }
+                communication_rating: { type: integer, minimum: 1, maximum: 5 }
+                punctuality_rating: { type: integer, minimum: 1, maximum: 5 }
+                value_rating: { type: integer, minimum: 1, maximum: 5 }
+                overall_rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, maxLength: 2000 }
+      responses:
+        '201':
+          description: Created
+        '400':
+          $ref: '#/components/responses/BusinessRuleError'
+
+  /complaints:
+    post:
+      tags: [trust]
+      summary: Report a problem
+      description: |
+        HIGH and CRITICAL severity page on-call. CRITICAL auto-suspends the
+        reported expert pending review.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, severity, description]
+              properties:
+                booking_id: { type: string, format: uuid }
+                category:
+                  type: string
+                  enum: [MISCONDUCT, PAYMENT, QUALITY, NO_SHOW, FRAUD, HARASSMENT, WRONG_INFO, TECHNICAL, OTHER]
+                severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+                description: { type: string, maxLength: 4000 }
+                evidence_attachment_ids:
+                  type: array
+                  items: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Filed
+
+  /privacy/consents:
+    post:
+      tags: [privacy]
+      summary: Record consent
+      description: |
+        Consent is purpose-bound, versioned and revocable. A single boolean is
+        not an acceptable record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, granted]
+              properties:
+                purpose: { type: string, enum: [MARKETING, ANALYTICS, AI_PROCESSING, CALL_RECORDING, DATA_SHARE, TERMS] }
+                granted: { type: boolean }
+                evidence_accepted: { type: boolean }
+      responses:
+        '201':
+          description: Recorded
+
+  /privacy/data-export:
+    get:
+      tags: [privacy]
+      summary: Request a data export
+      responses:
+        '202':
+          description: Accepted. Asynchronous; notification on completion.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      request_id: { type: string, format: uuid }
+                      due_at: { type: string, format: date-time }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Short-lived access token, 15 minutes. Refresh tokens rotate on every
+        use. MFA is mandatory for expert and admin roles.
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+      description: |
+        A retried request returns the original result, never a second charge.
+        Reusing a key with a different payload returns 409 DUPLICATE_REQUEST.
+
+    BookingId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    ValidationError:
+      description: Request failed validation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    BusinessRuleError:
+      description: |
+        A rule rejected the request. Common codes:
+        `INVALID_STATE_TRANSITION`, `CATEGORY_NOT_ENABLED`,
+        `PRICING_NOT_CONFIGURED`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    DuplicateRequest:
+      description: The idempotency key was already used
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    Unauthenticated:
+      description: 'Missing, invalid or expired token'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    Forbidden:
+      description: Authenticated but not authorized
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    NotFound:
+      description: Not found, or deliberately masked for unauthorized access
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    RateLimited:
+      description: Rate limit exceeded. Includes `Retry-After`.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+        X-RateLimit-Limit:
+          schema: { type: integer }
+        X-RateLimit-Remaining:
+          schema: { type: integer }
+        X-RateLimit-Reset:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [country_code]
+      properties:
+        country_code: { type: string, minLength: 2, maxLength: 2, example: IN }
+        email: { type: string, format: email }
+        phone: { type: string, example: '+919876543210' }
+        password: { type: string, format: password }
+        preferred_language: { type: string, default: en }
+        preferred_city_id: { type: string, format: uuid }
+        auth_provider: { type: string, enum: [PASSWORD, GOOGLE, APPLE, OTP] }
+
+    AuthResponse:
+      type: object
+      properties:
+        user_id: { type: string, format: uuid }
+        access_token: { type: string }
+        token_type: { type: string, const: Bearer }
+        expires_in: { type: integer, example: 900 }
+        refresh_token: { type: string, description: 'Returned exactly once. Rotated on every use.' }
+        session_id: { type: string, format: uuid, description: 'Refresh-token family. The unit GET /auth/sessions lists and DELETE revokes.' }
+        roles: { type: array, items: { type: string } }
+        mfa_enrollment_required:
+          type: boolean
+          description: |
+            True when the account holds a role that requires MFA but has not enrolled.
+            The session is still issued so the user can enrol.
+
+    Profile:
+      type: object
+      properties:
+        user_id: { type: string, format: uuid }
+        country_code: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        status: { type: string, enum: [PENDING, ACTIVE, SUSPENDED, DELETED] }
+        mfa_enabled: { type: boolean }
+        roles: { type: array, items: { type: string } }
+        display_name: { type: string, nullable: true }
+        preferred_language: { type: string }
+        preferred_city_id: { type: string, format: uuid, nullable: true }
+        timezone: { type: string }
+        notification_prefs: { type: object }
+
+    CountryConfig:
+      type: object
+      properties:
+        code: { type: string, example: SG }
+        name: { type: string, example: Singapore }
+        currency: { type: string, example: SGD }
+        timezone: { type: string, example: Asia/Singapore }
+        languages: { type: array, items: { type: string } }
+        payment_methods: { type: array, items: { type: string } }
+        emergency_numbers:
+          type: object
+          description: |
+            Per-country emergency contacts. Configuration, never hard-coded —
+            the AI safety pipeline reads these to build emergency guidance.
+          additionalProperties: { type: string }
+        legal_documents: { type: object }
+
+    CategoryNode:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string, example: HOME_SERVICES }
+        name: { type: string, example: Home Services }
+        icon: { type: string, nullable: true }
+        requires_verification: { type: boolean }
+        is_regulated: { type: boolean }
+        subcategories:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              key: { type: string, example: ELECTRICAL }
+              name: { type: string }
+              services:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, format: uuid }
+                    key: { type: string, example: wiring }
+                    name: { type: string }
+                    requires_onsite: { type: boolean }
+
+    IntakeResponse:
+      type: object
+      properties:
+        session_id: { type: string, format: uuid }
+        intent: { type: string, example: home_service_request }
+        category_key: { type: string, nullable: true, example: HOME_SERVICES, description: 'A key, not a nested object: it is what the revalidator checks against the catalogue and what clients switch on.' }
+        subcategory_key: { type: string, nullable: true, example: ELECTRICAL }
+        location: { type: string, nullable: true, example: Bengaluru }
+        language: { type: string, description: 'Detected from the request, not from a client hint. `te` for a Telugu request.' }
+        urgency: { type: string, enum: [LOW, NORMAL, HIGH, EMERGENCY] }
+        skills_required: { type: array, items: { type: string } }
+        recommended_action:
+          type: string
+          enum: [AI_ANSWER, HUMAN_EXPERT, LOCAL_SERVICE, VIDEO_CONSULTATION, SCHEDULED_BOOKING, EMERGENCY_GUIDANCE, CLARIFY]
+        clarifying_questions:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            properties:
+              q: { type: string }
+              type: { type: string, enum: [SINGLE_CHOICE, MULTI_CHOICE, FREE_TEXT] }
+              options: { type: array, items: { type: string } }
+        ai_summary: { type: string, nullable: true }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        safety_flags:
+          type: array
+          items: { type: string }
+          description: 'On the success path safety has already been decided; the emergency case is not a 200 at all.'
+        observability:
+          type: object
+          description: Model, prompt version, latency, tokens and cost. Makes AI observability real rather than aspirational.
+          additionalProperties: true
+        matching: { $ref: '#/components/schemas/RankingView' }
+        disclosure:
+          type: string
+          enum: [ai_assistant]
+          description: |
+            Always present. FSD 8.8 — the customer must know when they are
+            talking to AI. Never omit this field.
+
+    RankingView:
+      type: object
+      properties:
+        experts:
+          type: array
+          items: { $ref: '#/components/schemas/MatchedExpert' }
+        considered: { type: integer, description: 'Size of the candidate pool, before ranking.' }
+        no_supply:
+          type: boolean
+          description: "`true` when the market has no eligible expert at all, as opposed to none matching this request. Different sentence in the UI."
+        degraded:
+          type: boolean
+          description: 'The ranking engine was unreachable and the order is a stated fallback (available, then trust, then rating), not a personalised one.'
+        weights:
+          type: object
+          additionalProperties: { type: number }
+          example: { skill_fit: 0.35, trust: 0.25, availability: 0.15, language: 0.15, price: 0.1 }
+
+    EmergencyEscalation:
+      type: object
+      description: |
+        Carried in `error.details.escalation` on a `422 EMERGENCY_DETECTED`. The
+        numbers come from `country_config`, never from the client — a wrong
+        emergency number is the most dangerous value this system can hold.
+      properties:
+        detected: { type: boolean, const: true }
+        country_code: { type: string }
+        contacts:
+          type: array
+          items:
+            type: object
+            properties:
+              service: { type: string, example: fire }
+              number: { type: string, example: '101' }
+        message: { type: string }
+        flow_halted: { type: boolean, const: true }
+
+    ExpertCard:
+      type: object
+      description: |
+        A search result. Percentages here, unlike the ranking engine's 0–1
+        components — clients must divide before rendering.
+      properties:
+        expert_id: { type: string, format: uuid }
+        name: { type: string }
+        headline: { type: string }
+        skills:
+          type: array
+          items:
+            type: object
+            properties:
+              skill_id: { type: string, format: uuid }
+              key: { type: string, example: electrical }
+              name: { type: string }
+              proficiency_level: { type: integer, minimum: 1, maximum: 5 }
+        languages: { type: array, items: { type: string, example: te } }
+        country_code: { type: string }
+        city_id: { type: string, format: uuid, nullable: true }
+        experience_years: { type: integer }
+        pricing_model: { type: string, enum: [PER_MINUTE, FIXED, BOTH] }
+        price_per_minute_minor: { type: integer, nullable: true }
+        fixed_price_minor: { type: integer, nullable: true }
+        currency: { type: string }
+        rating_avg: { type: number }
+        rating_count: { type: integer }
+        response_rate: { type: number, example: 96, description: 'Percentage, 0–100.' }
+        repeat_customer_rate: { type: number, example: 44, description: 'Percentage, 0–100.' }
+        completed_consultations: { type: integer }
+        available_now: { type: boolean }
+        trust_score: { type: number, example: 95.88 }
+
+    MatchReason:
+      type: object
+      description: One contributing factor with its weight, so the ranking is explainable.
+      properties:
+        factor:
+          type: string
+          enum: [SKILL_MATCH, LANGUAGE_MATCH, LOCATION, AVAILABILITY, PRICE, TRUST_SCORE, RESPONSE_TIME, EXPERIENCE]
+        weight: { type: number, example: 0.3 }
+        detail: { type: string, example: 'Holds engine_diagnostics, noise_analysis' }
+
+    MatchComponent:
+      type: object
+      description: One component of a match score, with the weight it carried and what it contributed.
+      properties:
+        name: { type: string, enum: [skill_fit, trust, availability, language, price] }
+        value: { type: number, minimum: 0, maximum: 1 }
+        weight: { type: number }
+        contribution: { type: number }
+
+    TrustScore:
+      type: object
+      description: |
+        Not stars. Each component is visible to the user. Paid placement must
+        never silently override safety or qualification requirements.
+      properties:
+        identity_verified: { type: boolean }
+        qualification_verified: { type: boolean }
+        experience_verified: { type: boolean }
+        response_rate: { type: number, example: 94.0 }
+        completed_sessions: { type: integer, example: 1820 }
+        repeat_customer_rate: { type: number, example: 71.0 }
+        cancellation_rate: { type: number, example: 1.8 }
+        rating: { type: number, example: 4.89 }
+
+    MatchedExpert:
+      type: object
+      description: |
+        One ranked expert, **explained**. The reasons and the component
+        breakdown are the point: this is the difference between a ranked list
+        and a sorted one, and a customer who can see which of their requirements
+        was met does not have to trust a bare number.
+      properties:
+        expert_id: { type: string, format: uuid }
+        name: { type: string, example: Suresh Kumar }
+        headline: { type: string }
+        score: { type: number, example: 85.83, description: 'Out of 100. The sum of the components, rounded once at the end.' }
+        components:
+          type: array
+          items: { $ref: '#/components/schemas/MatchComponent' }
+        reasons:
+          type: array
+          items: { type: string }
+          example: ['covers all 1 skills needed', 'rated 4.7 by 512 customers', 'available right now']
+        warnings:
+          type: array
+          items: { type: string }
+          description: 'Not errors. "No slots this week" is information, not a failure.'
+        available_now: { type: boolean }
+        price_per_minute_minor: { type: integer, nullable: true, example: 900 }
+        currency: { type: string, nullable: true, example: INR }
+        city: { type: string, nullable: true }
+        rating_avg: { type: number }
+        rating_count: { type: integer }
+        matched_skills: { type: array, items: { type: string } }
+        missing_skills:
+          type: array
+          items: { type: string }
+          description: 'Never invented. In the degraded path this is empty rather than guessed from the expert''s own profile, because no comparison actually happened.'
+
+    Expert:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        display_name: { type: string }
+        headline: { type: string }
+        country_code: { type: string }
+        languages: { type: array, items: { type: string } }
+        experience_years: { type: integer }
+        verification_status:
+          type: string
+          enum: [UNVERIFIED, PENDING, VERIFIED, REJECTED, EXPIRED, SUSPENDED]
+        pricing_model: { type: string, enum: [PER_MINUTE, FIXED, BOTH] }
+        price_per_minute_minor: { type: integer }
+        fixed_price_minor: { type: integer }
+        currency: { type: string }
+        is_available_now: { type: boolean }
+        trust_score: { $ref: '#/components/schemas/TrustScore' }
+
+    Booking:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        state:
+          type: string
+          enum: [CREATED, PENDING_PAYMENT, PAID, CONFIRMED, IN_PROGRESS, COMPLETED, REVIEWED, CANCELLED, REFUNDED, DISPUTED, NO_SHOW, EXPIRED]
+        consultation_type: { type: string, enum: [CHAT, AUDIO, VIDEO, SCHEDULED, PROJECT] }
+        expert: { $ref: '#/components/schemas/Expert' }
+        scheduled_start: { type: string, format: date-time }
+        price:
+          type: object
+          properties:
+            total_minor: { type: integer }
+            gross_minor: { type: integer }
+            tax_minor: { type: integer }
+            expert_earning_minor: { type: integer }
+            platform_fee_minor: { type: integer }
+            currency: { type: string }
+        price_snapshot:
+          type: object
+          description: Exact pricing inputs at booking time, for dispute resolution.
+
+    Payment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [CREATED, REQUIRES_ACTION, AUTHORIZED, CAPTURED, FAILED, CANCELLED, PARTIALLY_REFUNDED, REFUNDED]
+        amount_minor: { type: integer }
+        currency: { type: string }
+        client_secret: { type: string }
+        next_action: { type: object }
+        expires_at: { type: string, format: date-time }
+
+    Refund:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [REQUESTED, UNDER_REVIEW, APPROVED, REJECTED, PARTIAL_REFUND, COMPLETED]
+        amount_minor: { type: integer }
+        currency: { type: string }
+        reason: { type: string }
+
+    EarningsSummary:
+      type: object
+      properties:
+        currency: { type: string }
+        available_minor: { type: integer }
+        pending_minor: { type: integer }
+        period_start: { type: string, format: date-time }
+        period_end: { type: string, format: date-time }
+        breakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              booking_id: { type: string, format: uuid }
+              gross_minor: { type: integer }
+              fee_minor: { type: integer }
+              net_minor: { type: integer }
+              status: { type: string }
+
+    CursorMeta:
+      type: object
+      properties:
+        next_cursor: { type: string }
+        has_more: { type: boolean }
+        request_id: { type: string, format: uuid }
+        timestamp: { type: string, format: date-time }
+
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: |
+                Stable code. Clients branch on this, never on `message`.
+                Renaming a code is a breaking change.
+              enum:
+                - VALIDATION_ERROR
+                - INVALID_STATE_TRANSITION
+                - UNSUPPORTED_COUNTRY
+                - CATEGORY_NOT_ENABLED
+                - PRICING_NOT_CONFIGURED
+                - UNAUTHENTICATED
+                - TOKEN_EXPIRED
+                - REFRESH_TOKEN_REUSE
+                - MFA_REQUIRED
+                - FORBIDDEN
+                - RESOURCE_NOT_IN_SCOPE
+                - EXPERT_NOT_VERIFIED
+                - AI_TOOL_NOT_PERMITTED
+                - NOT_FOUND
+                - DUPLICATE_REQUEST
+                - CONCURRENT_MODIFICATION
+                - LEDGER_IMBALANCE
+                - SAFETY_BLOCKED
+                - EMERGENCY_DETECTED
+                - CONTENT_MODERATION_FAILED
+                - REGULATED_CATEGORY_REQUIRES_CREDENTIALS
+                - RATE_LIMITED
+                - AI_QUOTA_EXCEEDED
+                - INTERNAL_ERROR
+                - UPSTREAM_PROVIDER_ERROR
+                - SERVICE_UNAVAILABLE
+                - UPSTREAM_TIMEOUT
+            message: { type: string }
+            details: { type: object }
+            field_errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  reason: { type: string }
+        meta:
+          type: object
+          properties:
+            request_id: { type: string, format: uuid }
+            timestamp: { type: string, format: date-time }

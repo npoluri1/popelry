@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.popelry</groupId>
+  <artifactId>popelry-backend</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>popelry-backend</name>
+  <description>popelry core backend — modular monolith</description>
+
+  <properties>
+    <java.version>21</java.version>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <testcontainers.version>1.20.3</testcontainers.version>
+    <spotless.version>2.44.3</spotless.version>
+    <archunit.version>1.3.0</archunit.version>
+    <awssdk.version>2.39.6</awssdk.version>
+    <webauthn.version>2.8.1</webauthn.version>
+    <flywayPluginVersion>10.20.1</flywayPluginVersion>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!--
+        The AWS SDK is not managed by the Spring Boot parent, and its modules
+        must be version-locked together: mixing s3 2.39.x with a transfer
+        manager from another minor produces NoSuchMethodError at runtime rather
+        than a build error. Importing the BOM is the only way to keep that from
+        happening as modules are added.
+      -->
+      <dependency>
+        <groupId>software.amazon.awssdk</groupId>
+        <artifactId>bom</artifactId>
+        <version>${awssdk.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Web -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-websocket</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- Persistence -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!--
+      Vector search (MVP: pgvector, not OpenSearch)
+
+      No Java dependency here yet, deliberately. pgvector is reached through the
+      `vector` column type created in Flyway V1, mapped as float[] for now. The
+      previously pinned `io.magnitude:magnitude-db` does not exist on Maven
+      Central — `mvn dependency:get` reports it absent and a group search returns
+      zero artifacts — so it could never have resolved.
+
+      Do not re-add a wrapper by guessing coordinates. When the retrieval module
+      actually needs vector binding, the options are, in order of preference:
+        1. float[] + a Hibernate UserType (no new dependency),
+        2. Spring AI's pgvector store (heavy, still stabilising),
+        3. a JitPack build of pgvector (external, unpinned, not for a
+           regulated ledger path).
+      Vectors affect expert/expert matching only. They are never on the money
+      path, so a mapping delay is acceptable; an unresolvable build is not.
+    -->
+
+    <!-- Security -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-oauth2-client</artifactId>
+    </dependency>
+
+    <!--
+      WebAuthn / passkeys, for the MFA step-up on expert and admin roles.
+
+      Yubico's server core rather than a hand-rolled verifier. The verification
+      path parses CBOR, validates clientDataJSON, and checks an ES256/RS256
+      signature over authenticator data — code where a subtle bug fails open,
+      and "we wrote it ourselves" is not an acceptable answer for a second
+      factor. The alternative (jackson-dataformat-cbor plus COSE conversion by
+      hand) is only ~350 lines but has no external validation of the parsing.
+
+      Pinned, and the version is deliberate. 2.9.0 and 2.8.1 both pull
+      jackson-dataformat-cbor whose POM references a jackson SNAPSHOT; the
+      Spring Boot parent's jackson-bom overrides that here, which is exactly
+      why this is resolved against the project and not by `dependency:get`.
+    -->
+    <dependency>
+      <groupId>com.yubico</groupId>
+      <artifactId>webauthn-server-core</artifactId>
+      <version>${webauthn.version}</version>
+    </dependency>
+
+    <!-- Redis: sessions, availability cache, rate limits -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-redis</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-cache</artifactId>
+    </dependency>
+
+    <!--
+      Async messaging is SQS, then Kafka (MASTER_PLAN §3). `spring-boot-starter-amqp`
+      was on this classpath with no usage anywhere and no broker in the stack, so
+      Boot's Rabbit health indicator tried to connect on every health probe and
+      failed — reporting the whole application DOWN. Any orchestrator or load
+      balancer gating on /actuator/health refuses traffic to an application that
+      is working, so this is not a cosmetic dependency. Re-add it only alongside
+      an actual AMQP broker and an actual publisher.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- Observability -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-tracing-bridge-otel</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-exporter-otlp</artifactId>
+    </dependency>
+
+    <!-- API docs -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>2.6.0</version>
+    </dependency>
+
+    <!-- Object storage -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+    </dependency>
+
+    <!-- Validation -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+    </dependency>
+
+    <!-- Test -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <version>${archunit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.version}</version>
+        <configuration>
+          <java>
+            <googleJavaFormat/>
+            <removeUnusedImports/>
+            <importOrder>
+              <order>com\popelry,org\,java\,javax\,,</order>
+            </importOrder>
+          </java>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <argLine>-XX:+EnableDynamicAgentLoading -Duser.timezone=UTC</argLine>
+          <!--
+            Activate the `test` profile declared in application.yml. Without
+            this the context boots with no profile, so it resolves the default
+            datasource (localhost/popelry/popelry) instead of the test one
+            (localhost/popelry_test/popelry/test) that both the local Docker
+            database and the CI postgres service provide. The symptom is a
+            Flyway "password authentication failed" that only reproduces on a
+            clean machine, because a developer who happens to have run the
+            local stack already has a popelry database with the local password.
+          -->
+          <systemPropertyVariables>
+            <spring.profiles.active>test</spring.profiles.active>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.flywaydb</groupId>
+        <artifactId>flyway-maven-plugin</artifactId>
+        <version>${flywayPluginVersion}</version>
+        <configuration>
+          <!--
+            Pinned here rather than resolved by prefix. Spring Boot's parent
+            manages flyway-core but not this plugin, so `mvn flyway:validate`
+            without a version picks whatever is newest at that moment and can
+            break independently of any commit.
+
+            No url/user/password here. Flyway maps this block onto its own
+            configuration namespace, and an unresolvable ${...} there surfaces
+            as "Unknown configuration property" rather than as a connection
+            error. Credentials are passed on the command line as
+            -Dflyway.url/-Dflyway.user/-Dflyway.password instead.
+          -->
+          <locations>
+            <location>filesystem:src/main/resources/db/migration</location>
+          </locations>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,183 @@
+# Pending Stages Plan — Stages 3 → 12
+
+> Working backlog for closing out the items the status docs list as open, in the order they
+> will be implemented. Each item is written to be independently deliverable and independently
+> testable. Status docs are updated as items land.
+
+This plan is deliberately *not* "finish every stage". Several open items are vendor decisions,
+legal sign-off, or operations, and cannot be closed by writing code. Those are marked
+**[EXTERNAL]** and are listed so the engineering backlog is not mistaken for the whole gap.
+
+---
+
+## How this is sequenced
+
+1. **Cross-cutting controls first.** Rate limiting, service identity and internal-endpoint auth
+   are referenced by three stages each (3, 6, 9) and are prerequisites for exposing anything.
+2. **Then breadth by stage order (6 → 12).** Each stage's remaining work is closed before the
+   next, because later stages assume earlier ones (chat before calls, calls before pilot,
+   dashboards before any of it is observable).
+3. **Every item ships with its test.** "Verified" in the status docs means a suite was run, not
+   that the code reads correctly. That standard is kept.
+4. **External items are flagged, not silently skipped.**
+
+---
+
+## Wave A — Cross-cutting controls
+
+| ID | Item | Stage | Acceptance test |
+|---|---|---|---|
+| A1 | Per-IP / per-user rate limiting on `POST /v1/intake` | 3, 9 | 429 `RATE_LIMITED` after the configured limit; fails open with a loud log when Redis is down |
+| A2 | Rate limiting on `POST /v1/bookings` and chat send | 5, 6, 9 | Same, `booking-per-hour` config honoured |
+| A3 | Service-to-service auth on `/internal/**` (signed service token, replacing the network-only boundary) | 9 | A request without a valid service token is refused; the AI platform's existing internal key is accepted |
+| A4 ✅ | Typing-frame throttle on the realtime gateway | 6 | A client flooding `typing` frames is throttled, peers unaffected |
+
+## Wave B — Stage 6: Chat completion
+
+| ID | Item | Acceptance test |
+|---|---|---|
+| B1 ✅ | Durable `ConversationStore` — HTTP-backed, plus the backend internal read/append endpoints it needs | Gateway survives a restart with messages intact; replay matches the REST contract |
+| B2 ✅ | Attachments: presigned-URL endpoint + moderation step | Upload→presign→moderate→attach flow, `moderation_status` transitions asserted |
+| B3 ✅ | Presence snapshot query | A client joining learns who is already online |
+| B4 🟡 | Web + mobile chat surfaces | Web ✅ conversation renders and the socket connects. React Native: transport + panel exist; socket not opened in-app pending mobile sign-in |
+| B5 ✅ | Gateway observability (delivery latency, replay counts) | Metrics exposed and asserted on the socket path |
+
+## Wave C — Stage 7: Audio/video + notifications
+
+| ID | Item | Acceptance test |
+|---|---|---|
+| C1 ✅ | Device-token registration + push sender abstraction (FCM/APNs) | Token registered, a notification is enqueued/sent through the abstraction with a fake sender |
+| C2 ✅ | `call.*` signaling frames over the realtime gateway | Offer/answer/ICE exchanged over a real socket |
+| C3 ✅ | Call session drives server-side metering | Billed duration equals server timestamps under a deliberately tampered client timer |
+| C4 ✅ | Short-lived call-token minting behind a provider interface | Token minted/validated; provider is a pluggable adapter |
+
+## Wave D — Stage 8: Trust & support
+
+| ID | Item | Acceptance test |
+|---|---|---|
+| D1 ✅ | CRITICAL complaint auto-suspends the expert and pages on-call | A CRITICAL complaint flips expert status to suspended and emits a page |
+| D2 ✅ | Explicit review-after-refund guard | A review attempted after a refund is refused, and the refusal is tested |
+| D3 ✅ | Customer-initiated refund request + approval queue | Request → policy eligibility → staff approve → ledger reversing entry |
+| D4 ✅ | Technical analytics endpoint | `GET /v1/admin/analytics/technical` returns real aggregates |
+| D5 ✅ | Business analytics endpoint | `GET /v1/admin/analytics/business` returns real aggregates |
+| D6 ✅ | Review abuse signals | Submission rate limit / anomaly flag asserted |
+| D7 | Support tooling in `apps/admin` | Operational views for complaints, refunds and experts — **backend done, admin UI still open** |
+
+## Wave E — Stage 9: Security, privacy, compliance
+
+| ID | Item | Acceptance test |
+|---|---|---|
+| E1 | Retention jobs per `COMPLIANCE_MATRIX.md` §4 | A scheduled job deletes/anonymises past-retention data; asserted against fixtures |
+| E2 | Data-subject rights: export + erasure | Export returns the subject's data; erasure removes/anonymises it, both asserted |
+| E3 | Blocking CI security gates | A planted secret / critical vuln fails the pipeline |
+| E4 | Incident-response runbooks | Written and linked from `docs/README.md` |
+| E5 | Per-country emergency-number verification | `country_config` numbers validated against a maintained source |
+
+## Wave F — Stage 10: Web, SEO, growth
+
+| ID | Item | Acceptance test |
+|---|---|---|
+| F1 | Localized error copy (`message_key` in the error envelope) | Errors carry a stable `message_key`; a test asserts it |
+| F2 | Localized SEO pages (the stage gate) | Genuinely useful pages, indexable, with unique metadata — build + test |
+| F3 | Country landing pages | Per-country content, not thin duplicates |
+| F4 | Pricing / how-it-works content | Real copy replaces placeholders |
+| F5 | Expert + business signup funnels | Guided funnel → onboarding API |
+| F6 | Referral programme | Attribution + abuse controls tested |
+
+## Wave G — Stage 12: AI guardrails & model governance
+
+| ID | Item | Acceptance test |
+|---|---|---|
+| G1 | Prohibition → blocking test map | Each §1 rule has its own blocking test |
+| G2 | PII redaction outbound + extended classes (keys, tokens, passwords, addresses) | Redaction verified in both directions against a corpus |
+| G3 | Prompt-injection attack corpus + regression gate | Maintained corpus; any bypass fails the gate |
+| G4 | Self-evaluation gate where AI output reaches a user | The §10 checklist is wired to the output path |
+| G5 | Guardrail coverage reporting | Metrics/dashboard for guardrail hits |
+| G6 | Model cards / rationale per enabled provider | Versioned, one per provider |
+| G7 | Provider governance records (DPA, residency, DPIA, register) | Recorded per enabled provider |
+| G8 | Red-team pass | No guardrail bypass reaches a tool, a price, or a booking |
+
+---
+
+## [EXTERNAL] — cannot be closed by writing code here
+
+| Item | Stage | Why |
+|---|---|---|
+| Managed WebRTC provider selection + DPA | 7 | Vendor + legal decision |
+| Model provider DPAs / residency / DPIA sign-off | 12 | Legal + procurement |
+| Penetration test | 9 | Third party |
+| Independent ledger review | 5 | Third party |
+| Real payment/payout provider credentials | 5, 11 | Accounts + contracts |
+| Competitor gap study, unit economics, legal review | 11 | Business workstreams |
+| Pilot liquidity (experts + customers) | 11 | Operations |
+
+---
+
+## Progress log
+
+| Date | Item | Result |
+|---|---|---|
+| 2026-10-01 | **A1** Intake rate limiting | implemented + tested — 7 unit tests, live 429 after 5 anonymous requests, key present in Redis |
+| 2026-10-01 | **A2** Booking + chat-send rate limiting | implemented + tested — full backend suite 110/110 |
+| 2026-10-01 | **Auth boundary fix** | A malformed expert id on a public read returned `401 UNAUTHENTICATED` instead of a client error. `/v1/experts/{non-uuid}` now returns `400 VALIDATION_ERROR`; `/v1/experts/me` still 401. Backend 113/113 |
+| 2026-10-01 | Stack bring-up | full Docker stack healthy; Ask AI 503 resolved by running the backend |
+| 2026-10-01 | E2E pass (Stages 0–5) | backend 113, web lint+typecheck+223, admin 4, mobile-rn typecheck+45, flutter analyze+45, ai-platform 85% cov, smoke 12/12, live booking create→pay |
+| 2026-10-01 | **F0** Flutter client repointed at the backend | `API_BASE_URL` default :8000 → :8080; intake now `POST /v1/intake`, client-side emergency numbers removed, models parse `safety_flags` + `matching.experts`, emergency read from the `422` envelope, ranked experts rendered. analyze clean, **49/49** tests |
+| 2026-10-01 | **CORS** for the mobile web builds | Added `popelry.cors.allowed-origins` (local profile only). Without it :8081/:8082 loaded but could not call :8080. Preflight verified |
+| 2026-10-01 | **A3** Service-to-service auth on `/internal/**` | `InternalServiceAuthFilter` requires a constant-time shared token; blank refuses every call. Live: no token 403 · wrong 403 · right 200 · smoke 12/12 · backend **117/117** |
+| 2026-10-01 | **A4** Typing-frame throttle | Hub throttles per (conversation, user); `typing.stop` always clears. Dropped frames counted in metrics. realtime **42 tests** |
+| 2026-10-01 | **B1** Durable `ConversationStore` | `services/realtime/src/store.ts` over new backend `/internal/chat/**` (`ChatInternalController`). Identity assigned by the DB via `RETURNING`. `durable.test.ts` restarts the gateway and replays. replay after restart asserted |
+| 2026-10-01 | **B2** Attachments presign + moderation | `attachments/*` module + `POST /v1/bookings/{id}/attachments/{presign,complete,attach}`. Real S3 presigner; `PENDING → APPROVED/REJECTED`; attaching an unapproved file is `422`. Moderator is a policy gate, not content scanning |
+| 2026-10-01 | **B3** Presence snapshot | `presence.snapshot` on join + explicit `presence.query` frame |
+| 2026-10-01 | **B5** Gateway observability | `metrics.ts` (deliveries, latency, replays, throttled typing) exposed at gateway `GET /metrics` |
+| 2026-10-01 | **B4** Chat surfaces (web) | `apps/web`: `lib/chat.ts` transport, `/api/chat/[bookingId]` + `/token` routes, `[locale]/bookings/[bookingId]/chat` page + `ChatConversation`. Web **235 tests**, `next build` green. React Native: `src/chat.ts` (tested) + `ChatPanel`; socket not opened in-app pending mobile sign-in |
+| 2026-10-01 | Verification | backend **120/120** · web lint+typecheck+**235** +build · admin 4 · mobile-rn typecheck+**175** · Flutter analyze+**49** · ai-platform **85%** cov · realtime **42** |
+| 2026-10-01 | **C1** Device tokens + push sender | `device_tokens` (V11, token-keyed upsert), `PushSender` seam + `LoggingPushSender`, `POST /v1/notifications/device-tokens` (+`/revoke`), `NotificationService` records before sending. `PushDispatcherTest` (3) + `NotificationFlowTest` (3) + `NotificationPushTest` (2, fake sender asserts SENT/PENDING) |
+| 2026-10-01 | **C4** Call tokens | `CallTokenProvider` interface + `DevCallTokenProvider` (HMAC-signed, expiring, constant-time verify, hash-only storage). `DevCallTokenProviderTest` (5) |
+| 2026-10-01 | **C3** Server-metered call sessions | `calls`/`consultations` opened/closed on server timestamps; partial unique index for one open call per consultation. `CallFlowTest` (5) — a client-reported hour is ignored |
+| 2026-10-01 | **C2** Call signaling frames | `call.offer/answer/ice/hangup` in the realtime protocol; hub relays to peers, stamps `from_user_id` server-side, bounds payload size, joins via `ensureJoined`. realtime **46 tests** (4 new) |
+| 2026-10-01 | **D1** CRITICAL auto-suspend + page | `ComplaintService` suspends the expert (compare-and-set on status) and pages via a `OnCallPager` seam. `ComplaintEscalationTest` asserts the DB status, with MEDIUM as the control |
+| 2026-10-01 | **D2** review-after-refund guard | Refund check moved ahead of the generic state check so it has its own code/message; asserted in `RefundFlowTest` |
+| 2026-10-01 | **D3** customer refund requests | `refund_requests` (V12), `RefundPolicy` (pure), request + staff queue + decision calling the Stage 5 refund path. `RefundPolicyTest` + `RefundFlowTest` |
+| 2026-10-01 | **D4/D5** dashboards | `GET /v1/admin/analytics/technical` and `/business` (balances from the ledger). `AnalyticsEndpointsTest` |
+| 2026-10-01 | **D6** review abuse | Per-user `enforceReview` rate limit + a repeated-reviewer flag (`ReviewAbuseGuard`). `ReviewAbuseGuardTest` |
+| 2026-10-01 | **Defect fixed** | Refunding a `COMPLETED` booking hit an illegal transition that was caught *inside* the transaction, marking it rollback-only and rolling back the refund itself. `moveBookingToRefunded` now checks legality before transitioning, and `COMPLETED`/`IN_PROGRESS` → `REFUNDED` are legal. Found by D3's test |
+| 2026-10-01 | Verification | backend **149/149** on a fresh `popelry_test` · migration V12 applied clean |
+| 2026-10-01 | Next up | **D7** admin support UI in `apps/admin`, then **Wave E** (Stage 9 security/privacy). External: WebRTC provider + DPA, FCM/APNs credentials + DPA |
+
+### Defect found in the Stage 0–5 E2E pass — **fixed 2026-10-01**
+
+**The Flutter app (`apps/mobile`) was wired to the AI platform, not the backend.** (Fixed: see the
+progress log — the client now calls `POST /v1/intake` through the backend, drops its hard-coded
+emergency numbers, and parses the backend's response and emergency envelope.)
+
+- `core/config.dart` defaults `API_BASE_URL` to `http://10.0.2.2:8000` — the AI platform's port.
+  Every other path the client calls (`/v1/experts/{id}/availability`, `/v1/pricing/estimate`,
+  `/v1/auth/refresh`) exists only on the backend at `:8080`, so against the default they 404.
+- `features/intake/intake_repository.dart` posts to `/internal/v1/intake` — the AI platform's
+  internal route — and sends its own hard-coded `emergency_numbers`. That is precisely the defect
+  `STAGE_3_STATUS.md` records as fixed for "both clients", so either this client was missed or the
+  note was written about the other two.
+- The consequence for the product promise: Ask AI in the Flutter app bypasses the backend, so it
+  gets no candidate pool, no ranking, and no expert list.
+
+This is the largest remaining client defect. Tracked as **F0** and left unfixed here because it is
+an API-shape change (models, controller and the AI/human disclosure path), not a config tweak, and
+it needs its own test pass.
+
+### Defects fixed during A1/A2
+
+- The Next.js intake proxy did not forward the client's `X-Forwarded-For`, so the backend's
+  per-IP limit would have bucketed every user under the web server's own address — one shared
+  daily quota that fires for everyone at once. The proxy now forwards it (web typecheck + 223
+  tests green).
+- `STAGE_3_STATUS.md` recommended building rate limiting "on the AI platform"; `STAGE_10_STATUS.md`
+  claimed it already existed there. Neither was true. It is implemented in the backend, where the
+  request is actually read, and both docs are corrected.
+
+### Defect noticed during planning
+
+`STAGE_10_STATUS.md` claims per-IP rate limiting on the AI platform is "the one control that *is*
+enforced". There is no rate limiting anywhere in `services/ai-platform`, `services/realtime` or
+`services/backend` — the config exists and nothing reads it. Recorded here so the claim is
+corrected when Stage 10 is updated. This is what A1 starts fixing.

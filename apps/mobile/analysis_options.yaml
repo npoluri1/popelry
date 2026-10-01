@@ -1,0 +1,25 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-raw-types: true
+  errors:
+    # An unawaited future in this app is a dropped error: a failed token refresh,
+    # a lost intake result. It is a lint elsewhere and an error here.
+    unawaited_futures: error
+    # Reading a BuildContext across an await is the classic disposed-widget crash.
+    use_build_context_synchronously: error
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_print
+    - prefer_const_constructors
+    - prefer_final_locals
+    - unawaited_futures
