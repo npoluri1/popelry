@@ -255,13 +255,13 @@ class ExpertSupplyTest extends ApiTestSupport {
     assertThat(published.at("/data/published").asBoolean()).isTrue();
 
     // 9. Discoverable: an anonymous caller searching the market finds the expert, with their
-    //    price, their skills and their languages. The limit is the API maximum on purpose: this
-    //    database is shared across runs, so the pool holds the static demo supply plus any profile
-    //    an earlier failed run leaked before reaching its own unpublish, and a default page of 20
-    //    would assert the fresh expert's rank, which is not what this step is about.
-    JsonNode search =
-        get("/v1/experts?country_code=IN&category=AI_TECHNOLOGY&limit=50", null, HttpStatus.OK);
-    JsonNode card = firstWhere(search.at("/data/experts"), "expert_id", expertId.toString());
+    //    price, their skills and their languages. Paged rather than one page of 50: the demo and
+    //    dummy supply together now outnumber the API's maximum page size, so a single fetch would
+    //    assert where the fresh expert ranks among them — which is not what this step is about.
+    //    Discoverability means the expert is reachable through the search contract, at any offset.
+    JsonNode card =
+        findInSearch(
+            "/v1/experts?country_code=IN&category=AI_TECHNOLOGY&limit=50", expertId.toString());
     assertThat(card).as("a published, verified expert is discoverable").isNotNull();
     assertThat(card.path("name").asText()).isEqualTo("Aarav Menon");
     assertThat(card.path("currency").asText()).isEqualTo("INR");
@@ -316,8 +316,9 @@ class ExpertSupplyTest extends ApiTestSupport {
             HttpStatus.OK);
     assertThat(presence.at("/data/available_until").asText()).isNotBlank();
 
-    JsonNode live = get("/v1/experts?country_code=IN&available_now=true", null, HttpStatus.OK);
-    JsonNode liveCard = firstWhere(live.at("/data/experts"), "expert_id", expertId.toString());
+    JsonNode liveCard =
+        findInSearch(
+            "/v1/experts?country_code=IN&available_now=true&limit=50", expertId.toString());
     assertThat(liveCard).as("an available expert appears in a live search").isNotNull();
     assertThat(liveCard.path("available_now").asBoolean()).isTrue();
 
@@ -406,6 +407,26 @@ class ExpertSupplyTest extends ApiTestSupport {
   }
 
   // ------------------------------------------------------------------ helpers
+
+  /**
+   * Pages the public search until the expert turns up, or a short page proves the pool is
+   * exhausted. Returns {@code null} when the expert is not reachable at any offset.
+   *
+   * <p>Bounds the walk past the point a full pool could justify so a server that always returns a
+   * full page cannot spin this test forever.
+   */
+  private JsonNode findInSearch(String path, String expertIdValue) {
+    final int pageSize = 50;
+    for (int offset = 0, pages = 0; pages < 40; offset += pageSize, pages++) {
+      JsonNode page = get(path + "&offset=" + offset, null, HttpStatus.OK);
+      JsonNode experts = page.at("/data/experts");
+      JsonNode hit = firstWhere(experts, "expert_id", expertIdValue);
+      if (hit != null || experts.size() < pageSize) {
+        return hit;
+      }
+    }
+    return null;
+  }
 
   private static JsonNode firstWhere(JsonNode array, String field, String value) {
     if (array == null || !array.isArray()) {

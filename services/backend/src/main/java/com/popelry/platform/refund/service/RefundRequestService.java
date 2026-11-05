@@ -82,13 +82,10 @@ public class RefundRequestService {
           Map.of("booking_id", bookingId.toString()));
     }
 
-    String normalisedReason =
-        reason == null ? "" : reason.trim().toUpperCase(Locale.ROOT);
+    String normalisedReason = reason == null ? "" : reason.trim().toUpperCase(Locale.ROOT);
     if (!REASONS.contains(normalisedReason)) {
       throw new BusinessRuleException(
-          ErrorCode.VALIDATION_ERROR,
-          "reason must be one of " + REASONS,
-          Map.of("reason", reason));
+          ErrorCode.VALIDATION_ERROR, "reason must be one of " + REASONS, Map.of("reason", reason));
     }
 
     RefundRequestRepository.RefundablePayment payment =
@@ -104,7 +101,9 @@ public class RefundRequestService {
     long alreadyRefunded = requests.refundedTotal(payment.id());
     RefundPolicy.Decision decision =
         RefundPolicy.evaluate(
-            payment.amountMinor(), alreadyRefunded, requestedAmountMinor == null ? 0 : requestedAmountMinor);
+            payment.amountMinor(),
+            alreadyRefunded,
+            requestedAmountMinor == null ? 0 : requestedAmountMinor);
     if (!decision.isEligible()) {
       throw new BusinessRuleException(
           ErrorCode.VALIDATION_ERROR,
@@ -193,11 +192,7 @@ public class RefundRequestService {
 
     int updated =
         requests.decide(
-            requestId,
-            approve ? "APPROVED" : "REJECTED",
-            actor.userId(),
-            notes,
-            refundId);
+            requestId, approve ? "APPROVED" : "REJECTED", actor.userId(), notes, refundId);
     if (updated != 1) {
       // Another operator decided it between our read and write.
       throw new BusinessRuleException(
@@ -253,7 +248,10 @@ public class RefundRequestService {
           actor.userAgent(),
           actor.countryCode());
     } catch (RuntimeException auditFailure) {
-      log.warn("could not record audit for refund request {}: {}", resourceId, auditFailure.getMessage());
+      log.warn(
+          "could not record audit for refund request {}: {}",
+          resourceId,
+          auditFailure.getMessage());
     }
   }
 

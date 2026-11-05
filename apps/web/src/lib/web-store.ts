@@ -3,8 +3,8 @@
 /**
  * Browser storage, the boring way.
  *
- * Three of the new features persist something the server does not own: the
- * shortlist, the demand captures and the case threads. All three are session
+ * Four of the new features persist something the server does not own: the
+ * shortlist, the demand captures, the case threads and the report history. All three are session
  * artifacts on one device, so `localStorage` is the right tool — but it is a
  * hostile place to read from, and the rules below are all learned the hard way.
  *
@@ -36,7 +36,7 @@
 const NAMESPACE = 'popelry.v1';
 
 /** A short key that cannot be a prototype property. */
-export type StoreKey = 'shortlist' | 'demand' | 'threads';
+export type StoreKey = 'shortlist' | 'demand' | 'threads' | 'reports';
 
 function fullKey(key: StoreKey): string {
   return `${NAMESPACE}.${key}`;

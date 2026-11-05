@@ -1,0 +1,80 @@
+{
+  "sources": {
+    "Global_Ideas_196_Countries_1100_each.xlsx": {
+      "sheet": "All ideas",
+      "rows": 215600,
+      "countries": 196,
+      "columns": [
+        "Country",
+        "Region",
+        "Income tier",
+        "Tier",
+        "ID",
+        "Domain",
+        "User group",
+        "Daily bottleneck",
+        "App solution",
+        "Mode",
+        "Priority"
+      ],
+      "id_shapes": {
+        "P#-#": 19600,
+        "X#": 196000
+      },
+      "framework_ids": 1100,
+      "ids_with_localised_text": 18,
+      "research_backed_rows": 26
+    },
+    "Global_Daily_Bottleneck_Ideas_196_Countries.docx": {
+      "paragraphs": 101383,
+      "countries_in_region_index": 196,
+      "country_profiles_parsed": 196,
+      "regions": [
+        "Africa",
+        "Caribbean",
+        "Central America",
+        "Central Asia",
+        "East Asia",
+        "Europe",
+        "North America",
+        "Oceania",
+        "South America",
+        "South Asia",
+        "Southeast Asia",
+        "West Asia & Caucasus"
+      ]
+    }
+  },
+  "data_quality": {
+    "countries_in_xlsx": 196,
+    "countries_with_docx_profile": 196,
+    "in_xlsx_without_docx_profile": [],
+    "in_docx_without_xlsx_rows": [],
+    "docx_index_names_not_in_xlsx": [],
+    "rows_per_country": {
+      "min": 1100,
+      "max": 1100
+    }
+  },
+  "written": {
+    "framework-100.csv": 100,
+    "part2-1000.csv": 1000,
+    "divergent-bottlenecks.csv": 44,
+    "rollup-domain-mode-priority.csv": 49,
+    "rollup-country.csv": 196,
+    "rollup-region.csv": 12,
+    "research-backed.csv": 26
+  },
+  "totals": {
+    "modes": {
+      "AI": 98784,
+      "Hybrid": 110936,
+      "Call": 5880
+    },
+    "priorities": {
+      "High": 178962,
+      "Medium": 36638,
+      "Low": 0
+    }
+  }
+}

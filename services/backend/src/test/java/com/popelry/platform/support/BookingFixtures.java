@@ -17,11 +17,11 @@ import org.springframework.http.ResponseEntity;
 /**
  * Booking fixtures shared by suites that need a live consultation.
  *
- * <p>Stage 7's call tests start from a booking in {@code IN_PROGRESS}, which means walking the whole
- * Stage 4 path — publish an expert, verify them, pay, accept, start. Duplicating that in every new
- * suite would make a Stage 4 regression fixable in one copy and broken in another, so it lives here
- * and both suites share it. {@code BookingFlowTest} keeps its own copy because it asserts the path
- * step by step; this class is for the suites that only want the destination.
+ * <p>Stage 7's call tests start from a booking in {@code IN_PROGRESS}, which means walking the
+ * whole Stage 4 path — publish an expert, verify them, pay, accept, start. Duplicating that in
+ * every new suite would make a Stage 4 regression fixable in one copy and broken in another, so it
+ * lives here and both suites share it. {@code BookingFlowTest} keeps its own copy because it
+ * asserts the path step by step; this class is for the suites that only want the destination.
  */
 public abstract class BookingFixtures extends ApiTestSupport {
 
@@ -107,8 +107,7 @@ public abstract class BookingFixtures extends ApiTestSupport {
   protected UUID createBooking(Registered customer, UUID expertId) {
     String key = UUID.randomUUID().toString();
     JsonNode created =
-        createBooking(
-            customer.accessToken(), createBody(expertId), key, HttpStatus.CREATED);
+        createBooking(customer.accessToken(), createBody(expertId), key, HttpStatus.CREATED);
     return UUID.fromString(created.at("/data/id").asText());
   }
 

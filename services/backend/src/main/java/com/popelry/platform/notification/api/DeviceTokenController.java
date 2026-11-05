@@ -54,7 +54,9 @@ public class DeviceTokenController {
         .body(
             ApiResponse.ok(
                 new RegisteredView(
-                    id, request.platform().trim().toUpperCase(Locale.ROOT), request.token().length())));
+                    id,
+                    request.platform().trim().toUpperCase(Locale.ROOT),
+                    request.token().length())));
   }
 
   /**

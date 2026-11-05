@@ -77,7 +77,9 @@ public class AuthController {
                 request.phone(),
                 request.password(),
                 request.preferredLanguage(),
-                request.preferredCityId()),
+                request.preferredCityId(),
+                request.bio(),
+                request.interests()),
             userAgent,
             ipAddress);
     return ResponseEntity.status(HttpStatus.CREATED)
@@ -212,7 +214,9 @@ public class AuthController {
       @JsonProperty("phone") String phone,
       @JsonProperty("password") String password,
       @JsonProperty("preferred_language") String preferredLanguage,
-      @JsonProperty("preferred_city_id") UUID preferredCityId) {}
+      @JsonProperty("preferred_city_id") UUID preferredCityId,
+      @JsonProperty("bio") String bio,
+      @JsonProperty("interests") List<String> interests) {}
 
   public record LoginRequest(
       @JsonProperty("country_code") @NotBlank String countryCode,

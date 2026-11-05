@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import { AskForm } from '@/components/ask-form';
@@ -44,6 +45,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   const tHow = await getTranslations('how');
   const tTrust = await getTranslations('trust');
   const tCatalog = await getTranslations('catalog');
+  const tSignup = await getTranslations('signup');
+  const tNav = await getTranslations('nav');
 
   // Both reads hit the backend and both fall back to the repository seed, so the
   // page renders in a front-end-only checkout. The calls run together: they are
@@ -142,6 +145,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
               expert={expert}
               market={DEMO_MARKET}
               tone={AVATAR_TONES[index % AVATAR_TONES.length] ?? 'a'}
+              locale={locale}
             />
           ))}
         </div>
@@ -219,6 +223,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
               {tTrust('ctaAction')}
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* The supply-side pitch (Stage 10). The rest of the page recruits demand;
+          a marketplace with no experts listed has nothing to connect a customer
+          to, so the recruiting funnel gets its own band rather than hiding behind
+          a footer link. The warm gradient is the human/expert signal, matching the
+          amber the AI-versus-human split uses everywhere else. */}
+      <section className="section container">
+        <div className="recruit-band">
+          <div className="recruit-band__copy">
+            <p className="recruit-band__eyebrow">{tNav('becomeExpert')}</p>
+            <h2 className="recruit-band__title">{tSignup('title')}</h2>
+            <p className="recruit-band__body">{tSignup('subtitle')}</p>
+          </div>
+          <Link className="btn btn--warm btn--lg" href={`/${locale}/signup/expert`}>
+            <SparkleIcon size={16} />
+            {tNav('becomeExpert')}
+          </Link>
         </div>
       </section>
     </main>

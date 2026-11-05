@@ -65,9 +65,22 @@ class Space {
 }
 
 ThemeData buildAppTheme() {
+  // The scheme roles are pinned to the tokens rather than left to the seed
+  // algorithm: a generated palette drifts, and the violet/amber split is a
+  // product signal (FSD 8.8), not a decoration that a tonal palette may decide
+  // for us. Secondary is deliberately the human/expert amber, never a violet.
   final ColorScheme scheme = ColorScheme.fromSeed(
     seedColor: AppColors.brand600,
     brightness: Brightness.light,
+  ).copyWith(
+    primary: AppColors.brand600,
+    onPrimary: Colors.white,
+    secondary: AppColors.accent500,
+    onSecondary: const Color(0xFF442001),
+    surface: AppColors.surface,
+    onSurface: AppColors.text,
+    error: AppColors.danger600,
+    onError: Colors.white,
   );
 
   return ThemeData(
@@ -86,6 +99,43 @@ ThemeData buildAppTheme() {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: AppColors.border),
+      ),
+    ),
+    // Richer, brand-coloured controls. The defaults give a grey button on a
+    // violet product, which is the single fastest way for the app to look like
+    // it was built from a template.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.brand600,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.md),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.brand700,
+        side: const BorderSide(color: AppColors.borderStrong),
+        padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.md),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.surface,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.brand600, width: 2),
       ),
     ),
     textTheme: const TextTheme(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:popelry/data/catalog.dart';
 import 'package:popelry/features/intake/ask_panel.dart';
+import 'package:popelry/features/privacy/privacy_screen.dart';
 import 'package:popelry/l10n/app_strings.dart';
 import 'package:popelry/theme.dart';
 import 'package:popelry/widgets/expert_card.dart';
@@ -121,6 +122,16 @@ class _Header extends StatelessWidget {
               'EN',
               style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 11, fontWeight: FontWeight.w600),
             ),
+          ),
+          // Data-subject controls (Stage 9). Reached from the header rather than a
+          // bottom tab: it is a settings surface, not a primary destination, and
+          // burying it would make the right of access hard to find.
+          IconButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PrivacyScreen()),
+            ),
+            icon: const Icon(Icons.privacy_tip_outlined, color: Colors.white, size: 20),
+            tooltip: AppStrings.privacyTitle,
           ),
         ],
       ),

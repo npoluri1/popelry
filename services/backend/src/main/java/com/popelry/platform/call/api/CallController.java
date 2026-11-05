@@ -69,8 +69,7 @@ public class CallController {
       @RequestHeader(value = "User-Agent", required = false) String userAgent,
       @RequestBody(required = false) EndCallRequest request) {
     Long clientReported = request == null ? null : request.clientReportedSeconds();
-    return ApiResponse.ok(
-        calls.end(actor(jwt, ipAddress, userAgent), callId, clientReported));
+    return ApiResponse.ok(calls.end(actor(jwt, ipAddress, userAgent), callId, clientReported));
   }
 
   /** Checks a join token against this call. Returns {@code {valid}} rather than erroring. */
@@ -81,13 +80,11 @@ public class CallController {
       @ClientIp String ipAddress,
       @RequestHeader(value = "User-Agent", required = false) String userAgent,
       @RequestBody ValidateRequest request) {
-    boolean valid =
-        calls.validateToken(actor(jwt, ipAddress, userAgent), callId, request.token());
+    boolean valid = calls.validateToken(actor(jwt, ipAddress, userAgent), callId, request.token());
     return ApiResponse.ok(new ValidateView(valid));
   }
 
-  private static BookingService.Actor actor(
-      Jwt jwt, String ipAddress, String userAgent) {
+  private static BookingService.Actor actor(Jwt jwt, String ipAddress, String userAgent) {
     AuthenticatedPrincipal principal = AuthenticatedPrincipal.from(jwt);
     return new BookingService.Actor(
         principal.userId(), principal.roles(), principal.countryCode(), ipAddress, userAgent);

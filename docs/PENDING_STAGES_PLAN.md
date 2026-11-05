@@ -8,6 +8,12 @@ This plan is deliberately *not* "finish every stage". Several open items are ven
 legal sign-off, or operations, and cannot be closed by writing code. Those are marked
 **[EXTERNAL]** and are listed so the engineering backlog is not mistaken for the whole gap.
 
+> **Where the queue actually stands (2026-10-05).** Waves A–G are closed except for the items each
+> wave names, and the [progress log](#progress-log) records what landed. The live engineering queue
+> is no longer in this file's waves — it is **Stage 15** (`STAGE_15_STATUS.md`), plus whatever the
+> `[EXTERNAL]` list needs a human for. Read this file for the *evidence* of what closed; read
+> `MASTER_PLAN.md` §8.5 for what comes next.
+
 ---
 
 ## How this is sequenced
@@ -146,7 +152,26 @@ legal sign-off, or operations, and cannot be closed by writing code. Those are m
 | 2026-10-01 | **D7** Support tooling | New `GET/POST /v1/admin/complaints` (queue + resolution, `AdminComplaintQueueTest`). `apps/admin` support console: typed `lib/support.ts` client, same-origin proxy routes, complaints/refunds/verification views with migration-safe actions, nav. admin **31 tests**, lint+typecheck+`next build` green |
 | 2026-10-01 | Verification | backend **150/150** on a fresh `popelry_test` · admin **31** (lint, typecheck, build) · realtime **46** |
 | 2026-10-01 | Git | initial commit `a86f872` on `main`; remote `origin` set |
-| 2026-10-01 | Next up | **Wave E** (Stage 9 security/privacy) — E1 retention jobs, E2 DSAR export/erasure, E3 blocking CI security gates, E4 incident runbooks, E5 emergency-number verification. External: WebRTC provider + DPA, FCM/APNs credentials + DPA |
+| 2026-10-05 | **E1** Retention jobs | `retention/` — `RetentionPolicy` resolves the `COMPLIANCE_MATRIX.md` §4 rule per dataset, `RetentionService` reports and sweeps, `RetentionScheduler` runs it, `RetentionController` exposes `/v1/admin/retention`. `RetentionDataset` keeps the ledger out of scope: a financial row is retained, never swept. Migration `V13__stage9_retention_and_privacy.sql`; `RetentionPolicyTest` + `RetentionJobTest` |
+| 2026-10-05 | **E2** DSAR export + erasure | `privacy/PrivacyService` — Right to Access (machine-readable export) and Right to Erasure (anonymisation, idempotent, ledger-preserving). The schema forces the distinction: the anonymised email must satisfy the email `CHECK`, so an erasure touching a ledger row fails its own transaction. Surfaces on Web, Flutter, React Native |
+| 2026-10-05 | **E3** Blocking CI security gates | `.github/workflows/ci.yml` runs `make scan` (gitleaks + trivy) and `make db-check` on every path; `db-check` asserts no public DB exposure and no secrets in source |
+| 2026-10-05 | **E4** Incident runbooks | `docs/INCIDENT_RESPONSE.md` written and indexed: breach, DSAR misuse, wrong emergency number, payment/webhook, guardrail bypass, DoS, exposed secrets — severity, escalation, 72-hour close-out |
+| 2026-10-05 | **E5** Emergency-number verification | `docs/EMERGENCY_NUMBERS.md` is the maintained per-country source the backend validates `country_config` against; `EmergencyNumberController` restricts writes to roles that can already approve an erasure by hand |
+| 2026-10-05 | **F1–F7** Web, SEO, growth | 10-locale site builds green; `/markets/india` + `/markets/singapore`; `/signup`, `/signup/expert`, `/signup/business` guided funnels; pricing + how-it-works real copy; backend emits `message_key` (`ApiErrorResponse`) and web resolves it from its own catalogue; `apps/admin` portal. **Referral attribution and per-country SEO content are still open** — see `STAGE_10_STATUS.md` |
+| 2026-10-05 | **G1** Prohibition → blocking test map | `tests/test_guardrail_prohibitions.py` (15) maps all ten §1 rules to named tests, with two meta-tests making the map bidirectional so coverage cannot be lost by renaming. Where a rule is enforced structurally (no protected field in the schema, no external retrieval tool) the test asserts the structure |
+| 2026-10-05 | **G2/G3** PII + injection corpora | `test_pii_corpus.py` (46, inbound + outbound classes) and `test_injection_corpus.py` (7, maintained attack set) |
+| 2026-10-05 | **G5** Self-evaluation gate | `app/safety/self_evaluation.py` + `test_self_evaluation.py` (14) — failing output is withheld, not returned |
+| 2026-10-05 | **G6** Model cards | `MODEL_CARDS.md` — MC-001 written for `mock`, the only enabled provider; MC-002/003 drafts blocked on their DPAs |
+| 2026-10-05 | **G7** Provider register | `PROVIDER_GOVERNANCE.md` — dated register with the enablement rule: no provider serves customer data unless every column is ✅. `mock` complete (no processor, no egress); `anthropic`/`openai` ❌ not enabled |
+| 2026-10-05 | **Admin console** | `/` is `(console)/page.tsx` behind a server-side role gate — **not** a duplicate root `page.tsx`. Password + MFA sign-in, four cookies, role allow-list; analytics overview proxy (`no-store, private`); support queues for complaints/refunds/verification. admin **59 tests**, lint + typecheck + `next build` green |
+| 2026-10-05 | Admin overview E2E | Against a live local backend: no session → `401 NO_SESSION`; minted dev token → **200** with live data (`experts_total=74`, `requests_total=47`, `users_total=122`, 30 trend days), through both the backend and the Next proxy |
+| 2026-10-05 | **Stage 13** status | `STAGE_13_STATUS.md` — clarify, shortlist & compare, profile, directory filters built and tested on both clients; filters still read seed data. A server experts endpoint with filter parameters is the gap |
+| 2026-10-05 | **Stage 14** status | `STAGE_14_STATUS.md` — case threads + Demand Radar built and tested, client-local only. Resolves the dangling citation in `apps/web/src/lib/demand.ts` |
+| 2026-10-05 | **Stage 15** status | `STAGE_15_STATUS.md` — not started. Migrations V1–V17 carry no shortlist, case or demand table; five decisions (tenancy, cross-border transfer, retention, audit, browser-data migration) precede the first one |
+| 2026-10-05 | Business-ideas consolidation | `scripts/consolidate-business-ideas.py` (stdlib OOXML streaming) reduces the 196-country atlas — 215,600 rows, 101,383 paragraphs — to 8 reviewable artifacts in `docs/business-ideas/` + a README. Cross-source reconciliation is clean; a `&apos;` decode bug that made the two sources disagree about *Côte d'Ivoire* is fixed and the check is recorded in `summary.json` |
+| 2026-10-05 | Doc corrections | `STAGE_8/9/10/12_STATUS.md` verdicts reconciled against the code — several tables claimed work was absent that exists (`RetentionService`, `PrivacyService`, signup funnels, `message_key`, admin portal) and Stage 12's "provable-controls half" is built, with the red-team pass the only thing left. `MASTER_PLAN.md` §8.3 markers, §8.5 post-plan stages, `docs/README.md` index and status table, and the `API_SPEC.md` §15 error-localisation question updated to match. `hs_err_pid*.log` deleted (already gitignored) |
+| 2026-10-05 | Verification | backend **194/194** · web lint + typecheck + **235** + `next build` · mobile-rn typecheck + **234** · admin **59** (lint, typecheck, build) · ai-platform **243** at 88.35% coverage · realtime 46 |
+| 2026-10-05 | Next up | **Stage 15** — the five decisions before the first table (tenancy, cross-border transfer, retention for demand captures, audit, migrating data that currently exists only in browsers). Until then Stages 13–14 are client-local demos of a recruitment loop that has nowhere to persist. External and unchanged: pen test, residency decision per market, WebRTC + push provider DPAs, provider DPAs before `mock` is replaced |
 
 ### Defect found in the Stage 0–5 E2E pass — **fixed 2026-10-01**
 

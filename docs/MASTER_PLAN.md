@@ -528,41 +528,50 @@ STAGE 5   W6    Payments                                      [~] STAGE_5_STATUS
           └─ GATE: idempotent charge ✓, balanced ledger ✓, refund path ✓,
                    independent ledger review ← OPEN (human gate)
 
-STAGE 6   W7    Chat                                          [~] HTTP only
-          ├─ WebSocket conversation service, presence, attachments       ← OPEN
-          └─ GATE: real-time message delivery + reconnect                ← NOT MET
+STAGE 6   W7    Chat                                          [~] realtime + durable + web, RN socket unopened
+          ├─ Gateway: durable store, replay, presence, rate limit, /metrics   ✓
+          ├─ Attachments (S3 presigner + moderation policy gate)              ✓
+          └─ GATE: real-time delivery + reconnect                              ✓ web · mobile lacks a session
 
-STAGE 7   W8    Audio / Video + notifications                 [ ]
-          ├─ WebRTC provider, call tokens, server-side metering
-          ├─ FCM / APNs, notification templates
-          └─ GATE: end-to-end call, server-timed billing accurate to the second
+STAGE 7   W8    Audio / Video + notifications                 [~] local path built, vendors undecided
+          ├─ WebRTC signaling, call tokens, server-side metering ✓, client call UI ← OPEN
+          ├─ PushSender seam + fake sender ✓; FCM / APNs adapters ← OPEN (accounts, DPA)
+          └─ GATE: end-to-end call, server-timed billing accurate to the second  ← NOT MET
 
-STAGE 8   W9    Trust & support                               [~] reviews + complaints only
-          ├─ Reviews (anti-gaming) ✓, complaints ✓, severity ✓, refunds ← OPEN
-          ├─ Analytics dashboards (technical + business)                 ← OPEN
+STAGE 8   W9    Trust & support                               [x] STAGE_8_STATUS.md
+          ├─ Reviews (anti-gaming) ✓, complaints ✓, severity ✓, refunds ✓
+          ├─ Analytics dashboards (technical + business) ✓, admin support console ✓
           └─ GATE: review cannot be self/duplicate ✓; complaint escalates ✓
+             left: real paging adapter, enterprise OIDC federation
 
-STAGE 9   W10   Security, privacy, compliance                 [~] consent + audit only
-          ├─ SAST, DAST, dependency + secrets + container scanning       ← OPEN
-          ├─ PDPA / DPDP controls ✓(partial), consent store ✓, retention ← OPEN
-          ├─ Threat model closure, incident runbook                       ← OPEN
-          └─ GATE: pen test scheduled; zero high findings                ← NOT MET
+STAGE 9   W10   Security, privacy, compliance                 [x] STAGE_9_STATUS.md (code complete)
+          ├─ Consent store ✓, append-only audit ✓, retention jobs ✓, DSAR export + erasure ✓
+          ├─ Scanners + CI gates ✓; RDS public-access check ✓
+          └─ GATE: pen test scheduled; zero high findings      ← NOT MET (external)
 
-STAGE 10  W11   Web, SEO, growth                              [~] English only
-          ├─ Public site ✓, country/language landing pages               ← OPEN
-          ├─ SEO pages ← OPEN, expert signup ← OPEN, referral ← OPEN
-          └─ GATE: localized pages indexed with real content             ← NOT MET
+STAGE 10  W11   Web, SEO, growth                              [~] site real, "at scale" not met
+          ├─ Public site ✓, 10 locales ✓, IN + SG landings ✓, signup funnels ✓
+          ├─ Pricing + how-it-works copy ✓, localized error keys ✓, admin portal ✓
+          ├─ SEO pages ← 2 of 196 markets · referral attribution ← OPEN
+          └─ GATE: localized pages indexed with real content  ← NOT MET (content work)
 
 STAGE 11  W12   Pilot                                         [ ]
           ├─ 20–50 experts IN, 10–20 experts SG; 100–300 real users
           └─ GATE: first real paid transactions completed end-to-end
 
-STAGE 12  after AI guardrails, responsible AI, model governance  [ ] policy defined only
+STAGE 12  after AI guardrails, responsible AI, model governance  [~] controls ✅, red team ← OPEN
+          ├─ 10/10 §1 prohibitions blocked by named tests ✓, PII + injection corpora ✓
+          ├─ Self-evaluation gate ✓, guardrail metrics endpoint ✓, model cards ✓, register ✓
+          └─ GATE: red-team pass finds no bypass                ← NOT MET (external)
 ```
 
-The `[~]` markers are load-bearing. Stages 5, 6, 8, 9 and 10 all have code that exists but whose
-stated gate is not met; reading "Payments: done" from the package layout would be wrong, and so
-would reading "not started". Per-stage evidence lives in the corresponding `STAGE_n_STATUS.md`.
+The `[~]` markers are load-bearing. Stages 6, 7, 10 and 12 have code that exists but whose stated
+gate is not met; reading "Payments: done" from the package layout would be wrong, and so would
+reading "not started". Per-stage evidence lives in the corresponding `STAGE_n_STATUS.md`.
+
+Stages 8 and 9 are marked `[x]` on the strength of their status docs, with the external halves named
+in-line: a pager account, an IdP swap, a penetration test and a residency decision are not code, and
+`STAGE_9_STATUS.md` says so rather than letting `[x]` imply otherwise.
 
 ### 8.4 Post-MVP roadmap (FSD 10.6, 5.13)
 
@@ -578,6 +587,40 @@ would reading "not started". Per-stage evidence lives in the corresponding `STAG
 | V8 | International expansion (UAE → UK → AU → US → EU) | Per-country legal + payment cleared |
 
 **Do not start with the watch.** Watches come after MVP validation — they are a distribution channel, not a business.
+
+### 8.5 Post-plan stages 13–15 (outside the 12-week plan)
+
+`DELIVERY_PLAN.md` §3 stops at Stage 12. The numbering continues because the code already cites it:
+`apps/web/src/app/globals.css` marks Stage 13 and Stage 14 section headers, and `lib/shortlist.ts`
+names Stage 15 as the decision that moves a shortlist from a session to a table. These are recorded
+so the citations resolve and so the work is visible — **they carry none of the plan's gates, dates or
+weeks**, and nothing here should be read as schedule.
+
+| Stage | What it is | State | What blocks the rest |
+|---|---|---|---|
+| **13** Customer decision surfaces | Clarification loop, shortlist & compare, expert profile, directory filters | 🟡 Built and tested on web + React Native; directory filters still read seed data | A server experts endpoint with filter parameters and a real contract |
+| **14** Continuity + Demand Radar | Case threads, demand captures, the radar | 🟡 Built and tested on both clients; client-local only | Stage 15 — the shortlist that feeds expert recruitment has nowhere to live |
+| **15** Client stores → server tables | Promote shortlists, cases and demand captures to server tables | ⬜ Not started | Five decisions first: identity/tenancy, jurisdiction & cross-border transfer, retention (is a demand capture a lead or PII?), audit, and the migration story for data that exists only in browsers |
+
+**The pattern worth naming:** 13 and 14 are complete as client experiences and hollow as product,
+because the state they produce lives in a browser. A shortlist a user can lose on a cleared cache is
+a demo; a shortlist the server holds is a recruitment pipeline. Stage 15 is the step that makes 13
+and 14 mean anything, which is why it is the one with nothing built on it.
+
+**Stages 16 and 17 are undefined.** No document, comment or commit defines them. If they are ever
+planned, they start from a blank page — do not infer them from the sequence above.
+
+### 8.6 The Global Ideas Atlas is a hypothesis set, not a roadmap input
+
+`docs/business-ideas/` consolidates the 196-country `.docx` + `.xlsx` atlas into reviewable
+artifacts (215,600 rows → 8 files). What it actually contains is worth stating before anyone builds
+from it: the mode mix is identical in all 196 countries (504 AI / 566 Hybrid / 30 Call), so it is a
+template constant rather than a per-country finding; priority is the one localised axis, and it is
+derived from income tier; 82 of the 100 framework rows are one sentence worldwide; and only **26 of
+215,600 rows** are research-backed, and those are still flagged for verification. Read
+[`business-ideas/README.md`](business-ideas/README.md) before quoting any number from it — in
+particular, before using it to justify a country entry, which is a decision for the liquidity gate
+in §7, not for a spreadsheet.
 
 ---
 

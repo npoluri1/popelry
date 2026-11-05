@@ -28,9 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Refund requests — Stage 8, item D3.
  *
- * <p>The customer's surface (file, list their own) is authenticated as themselves. The queue and the
- * decision are staff-only by method security, matching the Stage 5 refund endpoint — approving a
- * refund is moving money out of the platform, and the roles that may do it are a governance
+ * <p>The customer's surface (file, list their own) is authenticated as themselves. The queue and
+ * the decision are staff-only by method security, matching the Stage 5 refund endpoint — approving
+ * a refund is moving money out of the platform, and the roles that may do it are a governance
  * decision, not a UI gate.
  */
 @RestController

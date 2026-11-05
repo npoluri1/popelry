@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
  * The local on-call adapter — Stage 8, item D1.
  *
  * <p>It writes the page to the log and reports success so the escalation path is exercised with no
- * paging account. A deployed environment overrides it by setting {@code popelry.paging.provider} and
- * supplying that adapter.
+ * paging account. A deployed environment overrides it by setting {@code popelry.paging.provider}
+ * and supplying that adapter.
  */
 @Service
 @ConditionalOnProperty(

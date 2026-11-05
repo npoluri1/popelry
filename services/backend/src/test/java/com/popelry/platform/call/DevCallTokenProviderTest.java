@@ -13,9 +13,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Stage 7, item C4 — the local call-token adapter.
  *
- * <p>A call token is a real credential: it authorizes joining a room for a bounded time. These tests
- * assert the three ways it must fail closed — a tampered claim, an expired token, and a token signed
- * with a different key — because each is an attempt to join a call the server did not authorize.
+ * <p>A call token is a real credential: it authorizes joining a room for a bounded time. These
+ * tests assert the three ways it must fail closed — a tampered claim, an expired token, and a token
+ * signed with a different key — because each is an attempt to join a call the server did not
+ * authorize.
  */
 class DevCallTokenProviderTest {
 
@@ -53,7 +54,11 @@ class DevCallTokenProviderTest {
     CallTokenProvider.MintedToken minted =
         provider.mint(
             new CallTokenProvider.CallTokenRequest(
-                UUID.randomUUID(), UUID.randomUUID(), "room-1", "CUSTOMER", Duration.ofMinutes(15)));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "room-1",
+                "CUSTOMER",
+                Duration.ofMinutes(15)));
 
     // Flip one character of the encoded claims, leaving the signature untouched.
     String token = minted.token();
@@ -83,7 +88,11 @@ class DevCallTokenProviderTest {
     CallTokenProvider.MintedToken minted =
         signer.mint(
             new CallTokenProvider.CallTokenRequest(
-                UUID.randomUUID(), UUID.randomUUID(), "room-1", "CUSTOMER", Duration.ofMinutes(15)));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "room-1",
+                "CUSTOMER",
+                Duration.ofMinutes(15)));
 
     assertThat(verifier.validate(minted.token())).isEmpty();
   }

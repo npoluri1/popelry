@@ -32,8 +32,13 @@ USD_TO_MINOR: dict[str, float] = {"INR": 83.0, "SGD": 1.28, "USD": 100.0}
 class OpenAIProvider(LLMProvider):
     name = "openai"
 
-    def __init__(self, model: str | None = None) -> None:
+    def __init__(self, model: str | None = None, name: str | None = None) -> None:
         self.model = model or settings.llm_model
+        # The registry passes name="openrouter" when the request is actually
+        # routed through that gateway, so breakers and audit records name the
+        # service that served the request, not just the wire protocol.
+        if name:
+            self.name = name
         self._client: Any = None
 
     def _get_client(self) -> Any:
@@ -54,6 +59,7 @@ class OpenAIProvider(LLMProvider):
 
         self._client = openai.AsyncOpenAI(
             api_key=settings.llm_api_key,
+            base_url=settings.llm_base_url or None,
             timeout=settings.llm_timeout_seconds,
         )
         return self._client
@@ -113,6 +119,11 @@ class OpenAIProvider(LLMProvider):
 
     @staticmethod
     def _cost_minor(model: str, tokens_in: int, tokens_out: int) -> int:
+        if model.endswith(":free"):
+            # Free-tier gateways (e.g. OpenRouter's ":free" models) bill nothing;
+            # estimating them at the default paid rate would burn the daily cost
+            # ceiling on spend that does not exist.
+            return 0
         rate_in, rate_out = MODEL_RATES_USD_PER_MTOK.get(model, (2.5, 10.0))
         usd = (tokens_in / 1_000_000) * rate_in + (tokens_out / 1_000_000) * rate_out
         return max(0, round(usd * USD_TO_MINOR["INR"]))

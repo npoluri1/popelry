@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import {
   applyBookingAction,
   BookingApiError,
-  devBookingsEnabled,
+  bookingSessionEnabled,
   payBooking,
 } from '@/lib/booking-api';
 
@@ -50,7 +50,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<NextResponse> {
-  if (!devBookingsEnabled()) return disabled();
+  if (!(await bookingSessionEnabled())) return disabled();
 
   const { id } = await params;
   if (typeof id !== 'string' || id.length === 0) return badRequest('A booking id is required.');

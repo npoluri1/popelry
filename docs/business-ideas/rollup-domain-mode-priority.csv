@@ -1,0 +1,50 @@
+Domain,Mode,Priority,Rows,Share of atlas
+Education & Learning,Hybrid,High,14715,6.8251%
+Safety & Legal,Hybrid,High,13166,6.1067%
+Food & Water,AI,High,12287,5.6990%
+"Family, Civic & Life Guidance",Hybrid,High,11435,5.3038%
+Health Access,Hybrid,High,10897,5.0543%
+Money & Payments,AI,High,10366,4.8080%
+Work & Income,AI,High,10257,4.7574%
+Transport & Mobility,AI,High,10188,4.7254%
+Housing & Utilities,Hybrid,High,10065,4.6684%
+Digital Access & Inclusion,Hybrid,High,9349,4.3363%
+Digital Access & Inclusion,AI,High,8397,3.8947%
+Work & Income,Hybrid,High,8276,3.8386%
+Housing & Utilities,AI,High,8091,3.7528%
+Health Access,AI,High,6998,3.2458%
+Money & Payments,Hybrid,High,6347,2.9439%
+Transport & Mobility,Hybrid,High,6182,2.8673%
+Safety & Legal,AI,High,5362,2.4870%
+"Family, Civic & Life Guidance",AI,High,5098,2.3646%
+Food & Water,AI,Medium,4569,2.1192%
+Transport & Mobility,AI,Medium,3728,1.7291%
+Food & Water,Hybrid,High,3469,1.6090%
+Education & Learning,Hybrid,Medium,3317,1.5385%
+Education & Learning,AI,High,3099,1.4374%
+Money & Payments,Hybrid,Medium,2669,1.2379%
+"Family, Civic & Life Guidance",Call,High,2617,1.2138%
+Money & Payments,AI,Medium,1982,0.9193%
+Safety & Legal,Hybrid,Medium,1926,0.8933%
+Work & Income,AI,Medium,1895,0.8789%
+Housing & Utilities,AI,Medium,1709,0.7927%
+Housing & Utilities,Hybrid,Medium,1695,0.7862%
+Digital Access & Inclusion,AI,Medium,1599,0.7417%
+Transport & Mobility,Hybrid,Medium,1462,0.6781%
+Health Access,AI,Medium,1430,0.6633%
+"Family, Civic & Life Guidance",Hybrid,Medium,1305,0.6053%
+Digital Access & Inclusion,Hybrid,Medium,1235,0.5728%
+Food & Water,Hybrid,Medium,1235,0.5728%
+Work & Income,Hybrid,Medium,1132,0.5250%
+Health Access,Call,High,1111,0.5153%
+Health Access,Hybrid,Medium,1059,0.4912%
+Digital Access & Inclusion,Call,High,915,0.4244%
+Safety & Legal,AI,Medium,910,0.4221%
+"Family, Civic & Life Guidance",Call,Medium,715,0.3316%
+Education & Learning,AI,Medium,429,0.1990%
+"Family, Civic & Life Guidance",AI,Medium,390,0.1809%
+Safety & Legal,Call,High,196,0.0909%
+Money & Payments,Call,Medium,117,0.0543%
+Money & Payments,Call,High,79,0.0366%
+Digital Access & Inclusion,Call,Medium,65,0.0301%
+Health Access,Call,Medium,65,0.0301%

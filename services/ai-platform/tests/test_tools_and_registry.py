@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.core.config import settings
 from app.core.tools import (
     AGENT_TOOLS,
     MONEY_TOOLS,
@@ -334,3 +335,69 @@ class TestUsageAccounting:
         from app.providers.base import LLMError
 
         assert issubclass(CircuitOpenError, LLMError)
+
+
+class TestOpenRouterFreeModelWiring:
+    """Free models reach the platform through OpenRouter, which speaks the
+    OpenAI wire protocol. Wiring it must stay a config change (FSD 7.3): a base
+    URL override plus an alias in the registry, no new provider class.
+    """
+
+    def setup_method(self) -> None:
+        reset_registry()
+
+    def teardown_method(self) -> None:
+        reset_registry()
+
+    def test_openrouter_builds_an_openai_protocol_provider(self) -> None:
+        from app.providers.openai import OpenAIProvider
+
+        provider = _build("openrouter")
+        assert isinstance(provider, OpenAIProvider)
+        # Audit rows and breaker keys must name the service that served the
+        # request, not just the wire protocol it borrowed.
+        assert provider.name == "openrouter"
+
+    def test_base_url_is_passed_to_the_sdk_client(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from app.providers.openai import OpenAIProvider
+
+        monkeypatch.setattr(settings, "llm_api_key", "test-key")
+        monkeypatch.setattr(settings, "llm_base_url", "https://openrouter.ai/api/v1")
+
+        client = OpenAIProvider()._get_client()
+
+        assert "openrouter.ai/api/v1" in str(client.base_url)
+
+    def test_empty_base_url_keeps_the_vendor_endpoint(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """LLM_BASE_URL is optional. With it unset the SDK client must behave
+        exactly like one constructed without a base_url — i.e. the vendor's own
+        endpoint (or whatever OPENAI_BASE_URL the environment declares)."""
+        import openai
+
+        from app.providers.openai import OpenAIProvider
+
+        monkeypatch.setattr(settings, "llm_api_key", "test-key")
+        monkeypatch.setattr(settings, "llm_base_url", "")
+
+        client = OpenAIProvider()._get_client()
+        vanilla = openai.AsyncOpenAI(api_key="test-key")
+
+        assert str(client.base_url) == str(vanilla.base_url)
+
+    def test_free_models_are_costed_at_zero(self) -> None:
+        """OpenRouter's ':free' models bill nothing. Costing them at the default
+        paid rate would spend the daily ceiling on spend that does not exist and
+        take the intake path down for everyone."""
+        from app.providers.openai import OpenAIProvider
+
+        assert (
+            OpenAIProvider._cost_minor("google/gemini-2.0-flash-exp:free", 100_000, 50_000)
+            == 0
+        )
+        # The paid default rate is untouched — a missing rate entry must not
+        # silently become free too.
+        assert OpenAIProvider._cost_minor("some-unlisted-model", 1_000_000, 0) > 0

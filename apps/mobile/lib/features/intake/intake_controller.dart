@@ -1,19 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:popelry/core/api_client.dart';
-import 'package:popelry/core/config.dart';
+// The API client provider lives in core, not here: it is shared by every feature
+// that talks to the backend, and this feature is not its owner.
+import 'package:popelry/core/providers.dart';
 import 'package:popelry/features/intake/intake_models.dart';
 import 'package:popelry/features/intake/intake_repository.dart';
-
-/// The API client. One instance per app run: it holds the refresh-token
-/// interceptor, and two instances would refresh independently and rotate the
-/// same token twice — which the backend reads as reuse and revokes.
-final apiClientProvider = Provider<ApiClient>(
-  (ref) => ApiClient(
-    baseUrl: AppConfig.local.apiBaseUrl,
-    secureStorage: const FlutterSecureStorage(),
-  ),
-);
 
 final intakeRepositoryProvider = Provider<IntakeRepository>(
   (ref) => IntakeRepository(client: ref.watch(apiClientProvider)),

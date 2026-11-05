@@ -31,7 +31,7 @@ public class ApiExceptionHandler {
   public ResponseEntity<ApiErrorResponse> handleBusinessRule(BusinessRuleException ex) {
     ErrorCode code = ex.getCode();
     return ResponseEntity.status(code.httpStatus())
-        .body(ApiErrorResponse.of(code, ex.getMessage(), ex.getDetails()));
+        .body(ApiErrorResponse.of(code, ex.getMessage(), ex.getMessageKey(), ex.getDetails()));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -43,7 +43,11 @@ public class ApiExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(
             ApiErrorResponse.of(
-                ErrorCode.VALIDATION_ERROR, "Request failed validation", fieldErrors));
+                ErrorCode.VALIDATION_ERROR,
+                "Request failed validation",
+                "error.validation",
+                Map.of(),
+                fieldErrors));
   }
 
   @ExceptionHandler({
@@ -54,7 +58,10 @@ public class ApiExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(
             ApiErrorResponse.of(
-                ErrorCode.VALIDATION_ERROR, "Request body is missing or malformed", Map.of()));
+                ErrorCode.VALIDATION_ERROR,
+                "Request body is missing or malformed",
+                "error.malformed_request",
+                Map.of()));
   }
 
   /**
@@ -70,7 +77,10 @@ public class ApiExceptionHandler {
     return ResponseEntity.status(HttpStatus.FORBIDDEN)
         .body(
             ApiErrorResponse.of(
-                ErrorCode.FORBIDDEN, "You do not have access to this resource", Map.of()));
+                ErrorCode.FORBIDDEN,
+                "You do not have access to this resource",
+                "error.forbidden",
+                Map.of()));
   }
 
   /**
@@ -93,13 +103,16 @@ public class ApiExceptionHandler {
             ApiErrorResponse.of(
                 ErrorCode.DUPLICATE_REQUEST,
                 "That change conflicts with something that already exists",
+                "error.conflict",
                 Map.of()));
   }
 
   @ExceptionHandler(NoResourceFoundException.class)
   public ResponseEntity<ApiErrorResponse> handleNotFound(NoResourceFoundException ex) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND)
-        .body(ApiErrorResponse.of(ErrorCode.NOT_FOUND, "Resource not found", Map.of()));
+        .body(
+            ApiErrorResponse.of(
+                ErrorCode.NOT_FOUND, "Resource not found", "error.not_found", Map.of()));
   }
 
   /**
@@ -120,6 +133,7 @@ public class ApiExceptionHandler {
             ApiErrorResponse.of(
                 ErrorCode.VALIDATION_ERROR,
                 "The value for '" + ex.getName() + "' is not in the expected format",
+                "error.invalid_format",
                 Map.of()));
   }
 
@@ -132,6 +146,8 @@ public class ApiExceptionHandler {
   public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex) {
     log.error("Unhandled exception", ex);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-        .body(ApiErrorResponse.of(ErrorCode.INTERNAL_ERROR, "Something went wrong", Map.of()));
+        .body(
+            ApiErrorResponse.of(
+                ErrorCode.INTERNAL_ERROR, "Something went wrong", "error.internal", Map.of()));
   }
 }

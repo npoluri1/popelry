@@ -16,8 +16,9 @@ import org.junit.jupiter.api.Test;
  * Stage 7, item C1 — delivery fan-out.
  *
  * <p>The rule under test is that one bad device must never cost the user the others. That is a
- * property of the dispatcher, so it is tested with a fake sender and no Spring context: a token that
- * fails, a token that expires, and a provider that throws are each isolated to their own device.
+ * property of the dispatcher, so it is tested with a fake sender and no Spring context: a token
+ * that fails, a token that expires, and a provider that throws are each isolated to their own
+ * device.
  */
 class PushDispatcherTest {
 
@@ -49,7 +50,8 @@ class PushDispatcherTest {
   }
 
   private static PushSender.PushMessage template() {
-    return new PushSender.PushMessage(null, null, "BOOKING_CONFIRMED", "Confirmed", "body", Map.of("booking_id", "b1"));
+    return new PushSender.PushMessage(
+        null, null, "BOOKING_CONFIRMED", "Confirmed", "body", Map.of("booking_id", "b1"));
   }
 
   @Test
@@ -64,8 +66,11 @@ class PushDispatcherTest {
     assertThat(summary.attempted()).isEqualTo(2);
     assertThat(summary.delivered()).isEqualTo(2);
     assertThat(summary.failed()).isZero();
-    assertThat(sender.sent).extracting(PushSender.PushMessage::token).containsExactly("tok-a", "tok-b");
-    assertThat(sender.sent).allSatisfy(message -> assertThat(message.platform()).isEqualTo("ANDROID"));
+    assertThat(sender.sent)
+        .extracting(PushSender.PushMessage::token)
+        .containsExactly("tok-a", "tok-b");
+    assertThat(sender.sent)
+        .allSatisfy(message -> assertThat(message.platform()).isEqualTo("ANDROID"));
   }
 
   @Test

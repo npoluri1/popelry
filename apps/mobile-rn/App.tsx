@@ -15,8 +15,19 @@ import { ShortlistToggle } from './src/components/ShortlistToggle';
 import { ShortlistView } from './src/components/ShortlistView';
 import { DemandRadar } from './src/components/DemandRadar';
 import { CaseList } from './src/components/CaseList';
+import { AccountScreen } from './src/components/AccountScreen';
+import { ConsultationsView } from './src/components/ConsultationsView';
+import { HoroscopeScreen } from './src/components/HoroscopeScreen';
+import { KundliScreen } from './src/components/KundliScreen';
+import { WalletScreen } from './src/components/WalletScreen';
+import { PrivacyScreen } from './src/components/PrivacyScreen';
 import { entryFromSeed } from './src/components/shortlist-entry';
-import { CATEGORY_SEEDS, EXPERT_SEEDS, type ExpertSeed } from './src/data/catalog';
+import {
+  CATEGORY_SEEDS,
+  EXPERT_SEEDS,
+  LANGUAGE_LABELS,
+  type ExpertSeed,
+} from './src/data/catalog';
 import { strings } from './src/strings';
 import { colors, radius, shadow, space } from './src/theme';
 
@@ -30,10 +41,11 @@ import { colors, radius, shadow, space } from './src/theme';
  *
  * A single ScrollView rather than a navigation library. There is exactly one
  * destination and no back stack; a router here would be scaffolding for screens
- * that do not exist. The parity additions — shortlist, cases and the demand radar —
- * are reached by the bottom tab bar, which is app state rather than navigation:
- * each is a view over a store the home screen already feeds, so the "no router"
- * rule still holds and there is still no back stack.
+ * that do not exist. The parity additions — shortlist, cases, the demand radar,
+ * live consultations and the account — are reached by the bottom tab bar, which
+ * is app state rather than navigation: each is a view over a store the home
+ * screen already feeds, so the "no router" rule still holds and there is still
+ * no back stack.
  *
  * The expert rail reads `GET /v1/experts` and keeps the bundled seed as its
  * fallback. Three states, and the difference between the last two is the point:
@@ -43,10 +55,14 @@ import { colors, radius, shadow, space } from './src/theme';
  * this can be in by accident, because a failed read falls back rather than
  * rendering nothing.
  */
-type Tab = 'home' | 'shortlist' | 'cases' | 'radar';
+type Tab = 'home' | 'shortlist' | 'cases' | 'radar' | 'tools' | 'privacy' | 'account';
+
+/** The option screens behind the Tools tab — item M6's horoscope/kundli/wallet. */
+type Tool = 'horoscope' | 'kundli' | 'wallet';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
+  const [tool, setTool] = useState<Tool>('horoscope');
   const [experts, setExperts] = useState<readonly ExpertSeed[]>(EXPERT_SEEDS);
   const [expertSource, setExpertSource] = useState<'api' | 'seed'>('seed');
   // Availability per expert, keyed by id. Empty for the seed list, which is why
@@ -131,10 +147,56 @@ export default function App() {
             <View style={{ marginTop: space.md }}>
               <CaseList onResume={() => setTab('home')} />
             </View>
+            {/* Signed in: the backend's consultations, with the live socket the
+                session token opens (item S10). Signed out: it says so rather
+                than rendering an empty list that reads as "you have nothing". */}
+            <ConsultationsView onSignIn={() => setTab('account')} />
           </View>
         ) : tab === 'radar' ? (
           <View style={styles.section}>
             <DemandRadar />
+          </View>
+        ) : tab === 'tools' ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{strings.tools.title}</Text>
+            <Text style={styles.sectionSubtitle}>{strings.tools.subtitle}</Text>
+            {/* Three option screens, one tab. A tab bar with nine entries stops
+                being scannable, and these three are one visit: the daily habit,
+                the chart behind it and the wallet that pays for the consult. */}
+            <View style={styles.segments}>
+              {TOOLS.map((entry) => (
+                <Pressable
+                  key={entry.key}
+                  style={[styles.segment, tool === entry.key && styles.segmentActive]}
+                  onPress={() => setTool(entry.key)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: tool === entry.key }}
+                >
+                  <Text
+                    style={[styles.segmentText, tool === entry.key && styles.segmentTextActive]}
+                  >
+                    {entry.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ marginTop: space.md }}>
+              {tool === 'kundli' ? (
+                <KundliScreen />
+              ) : tool === 'wallet' ? (
+                <WalletScreen onSignIn={() => setTab('account')} />
+              ) : (
+                <HoroscopeScreen />
+              )}
+            </View>
+          </View>
+        ) : tab === 'privacy' ? (
+          <View style={styles.section}>
+            <PrivacyScreen />
+          </View>
+        ) : tab === 'account' ? (
+          <View style={styles.section}>
+            <AccountScreen />
           </View>
         ) : (
           <>
@@ -150,7 +212,7 @@ export default function App() {
 
               <View style={styles.heroStats}>
                 <HeroStat value={String(CATEGORY_SEEDS.length)} label={strings.statCategories} />
-                <HeroStat value="10" label={strings.statLanguages} />
+                <HeroStat value={String(Object.keys(LANGUAGE_LABELS).length)} label={strings.statLanguages} />
                 <HeroStat value="2" label={strings.statMarkets} />
               </View>
             </View>
@@ -234,6 +296,15 @@ const TABS: { key: Tab; glyph: string; label: string }[] = [
   { key: 'shortlist', glyph: '★', label: strings.tabs.shortlist },
   { key: 'cases', glyph: '▤', label: strings.tabs.cases },
   { key: 'radar', glyph: '◉', label: strings.tabs.radar },
+  { key: 'tools', glyph: '✧', label: strings.tabs.tools },
+  { key: 'privacy', glyph: '🔒', label: strings.tabs.privacy },
+  { key: 'account', glyph: '☺', label: strings.tabs.account },
+];
+
+const TOOLS: { key: Tool; label: string }[] = [
+  { key: 'horoscope', label: strings.tools.segments.horoscope },
+  { key: 'kundli', label: strings.tools.segments.kundli },
+  { key: 'wallet', label: strings.tools.segments.wallet },
 ];
 
 function HeroStat({ value, label }: { value: string; label: string }) {
@@ -313,13 +384,31 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.brand950 },
   sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
 
+  segments: {
+    flexDirection: 'row',
+    gap: space.sm,
+    marginTop: space.md,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.full,
+    padding: 4,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: space.sm,
+    borderRadius: radius.full,
+    alignItems: 'center',
+  },
+  segmentActive: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  segmentText: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  segmentTextActive: { color: colors.brand700 },
+
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   catCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.brand100,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     paddingHorizontal: space.md,
@@ -337,9 +426,9 @@ const styles = StyleSheet.create({
     marginTop: space.xl,
     padding: space.lg,
     borderRadius: radius.lg,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.brandTint,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.brand100,
     gap: space.xs,
     ...shadow.card,
   },

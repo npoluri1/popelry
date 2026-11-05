@@ -29,10 +29,7 @@ import org.springframework.stereotype.Service;
  * and an obvious log line when it happens.
  */
 @Service
-@ConditionalOnProperty(
-    name = "popelry.calls.provider",
-    havingValue = "dev",
-    matchIfMissing = true)
+@ConditionalOnProperty(name = "popelry.calls.provider", havingValue = "dev", matchIfMissing = true)
 public class DevCallTokenProvider implements CallTokenProvider {
 
   private static final Logger log = LoggerFactory.getLogger(DevCallTokenProvider.class);
@@ -72,7 +69,8 @@ public class DevCallTokenProvider implements CallTokenProvider {
             encode(request.roomName()),
             encode(request.role() == null ? "" : request.role()),
             String.valueOf(expiresAt.getEpochSecond()));
-    String token = ENCODER.encodeToString(claims.getBytes(StandardCharsets.UTF_8)) + "." + sign(claims);
+    String token =
+        ENCODER.encodeToString(claims.getBytes(StandardCharsets.UTF_8)) + "." + sign(claims);
     return new MintedToken(token, expiresAt);
   }
 
@@ -118,7 +116,9 @@ public class DevCallTokenProvider implements CallTokenProvider {
   /** SHA-256 hex, the only form of a call token that is ever persisted. */
   public static String hash(String token) {
     try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
+      return HexFormat.of()
+          .formatHex(
+              MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
     } catch (GeneralSecurityException cannotHappen) {
       throw new IllegalStateException("SHA-256 unavailable", cannotHappen);
     }

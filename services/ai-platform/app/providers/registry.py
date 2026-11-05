@@ -109,8 +109,14 @@ def _build(name: str) -> LLMProvider:
         from app.providers.openai import OpenAIProvider
 
         return OpenAIProvider()
+    if key == "openrouter":
+        # OpenRouter speaks the OpenAI wire protocol; the free models
+        # ("*:free") just need LLM_BASE_URL=https://openrouter.ai/api/v1.
+        from app.providers.openai import OpenAIProvider
+
+        return OpenAIProvider(name="openrouter")
     raise ValueError(
-        f"Unknown LLM_PROVIDER={name!r}. Supported: mock, anthropic, openai. "
+        f"Unknown LLM_PROVIDER={name!r}. Supported: mock, anthropic, openai, openrouter. "
         "Adding a provider is a new LLMProvider subclass plus an entry here."
     )
 

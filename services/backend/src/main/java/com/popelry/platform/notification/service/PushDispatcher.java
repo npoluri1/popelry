@@ -28,8 +28,7 @@ public class PushDispatcher {
     int failed = 0;
     for (DeviceToken token : tokens) {
       try {
-        PushSender.PushResult result =
-            sender.send(template.to(token.token(), token.platform()));
+        PushSender.PushResult result = sender.send(template.to(token.token(), token.platform()));
         if (result.delivered()) {
           delivered++;
         } else {

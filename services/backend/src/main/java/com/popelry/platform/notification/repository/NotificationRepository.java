@@ -8,9 +8,9 @@ import org.springframework.stereotype.Repository;
  * The notification outbox — Stage 7.
  *
  * <p>{@code notifications} is a template-driven log: one row per (channel, template) that was
- * enqueued, with a status the dispatcher advances. Recording before sending is on purpose — a
- * send that succeeds but is not recorded cannot be reconciled with a delivery receipt, and a send
- * that fails is a row a support agent can read instead of a log line nobody kept.
+ * enqueued, with a status the dispatcher advances. Recording before sending is on purpose — a send
+ * that succeeds but is not recorded cannot be reconciled with a delivery receipt, and a send that
+ * fails is a row a support agent can read instead of a log line nobody kept.
  */
 @Repository
 public class NotificationRepository {

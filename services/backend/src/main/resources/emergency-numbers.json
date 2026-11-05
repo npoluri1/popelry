@@ -1,0 +1,26 @@
+{
+  "_comment": "The maintained reference for per-country emergency numbers (Stage 9, item E5). The human-readable source with its citations and last-checked dates is docs/EMERGENCY_NUMBERS.md; this file is the machine-readable half that the backend validates country_config against. Verification is only ever granted by a human updating both together — reconcile refuses to invent a verification the reference does not carry.",
+  "document": "docs/EMERGENCY_NUMBERS.md",
+  "revision": "2026-10-05",
+  "countries": {
+    "IN": {
+      "source": "docs/EMERGENCY_NUMBERS.md#india",
+      "last_checked": "2026-10-05",
+      "numbers": {
+        "police": "112",
+        "fire": "101",
+        "ambulance": "108",
+        "women_helpline": "181"
+      }
+    },
+    "SG": {
+      "source": "docs/EMERGENCY_NUMBERS.md#singapore",
+      "last_checked": "2026-10-05",
+      "numbers": {
+        "police": "999",
+        "fire": "995",
+        "ambulance": "995"
+      }
+    }
+  }
+}

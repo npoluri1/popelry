@@ -108,7 +108,11 @@ public class SocialLoginService {
             null,
             null,
             language,
-            null);
+            null,
+            // Social provisioning has no form to carry an optional bio or interests; the
+            // profile screens can backfill them later.
+            null,
+            List.of());
     users.assignRole(userId, "CUSTOMER", countryCode);
     if (principal.emailVerified()) {
       users.markEmailVerified(userId);

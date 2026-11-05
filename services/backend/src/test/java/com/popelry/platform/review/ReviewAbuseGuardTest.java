@@ -13,11 +13,13 @@ class ReviewAbuseGuardTest {
   @DisplayName("a repeated reviewer is flagged at the threshold, not before")
   void flagsAtThreshold() {
     assertThat(ReviewAbuseGuard.isRepeatedBySameReviewer(0)).isFalse();
-    assertThat(ReviewAbuseGuard.isRepeatedBySameReviewer(ReviewAbuseGuard.REPEAT_REVIEW_THRESHOLD - 1))
+    assertThat(
+            ReviewAbuseGuard.isRepeatedBySameReviewer(ReviewAbuseGuard.REPEAT_REVIEW_THRESHOLD - 1))
         .isFalse();
     assertThat(ReviewAbuseGuard.isRepeatedBySameReviewer(ReviewAbuseGuard.REPEAT_REVIEW_THRESHOLD))
         .isTrue();
-    assertThat(ReviewAbuseGuard.isRepeatedBySameReviewer(ReviewAbuseGuard.REPEAT_REVIEW_THRESHOLD + 5))
+    assertThat(
+            ReviewAbuseGuard.isRepeatedBySameReviewer(ReviewAbuseGuard.REPEAT_REVIEW_THRESHOLD + 5))
         .isTrue();
   }
 }

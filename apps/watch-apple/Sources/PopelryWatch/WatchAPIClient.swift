@@ -1,8 +1,8 @@
 import Foundation
 
 // On Apple platforms URLSession lives in Foundation; on Linux it moved to
-// FoundationNetworking. Without this the module fails to build in CI and the
-// package stops being unit-testable off a Mac.
+// FoundationNetworking. Without this the module fails to build in CI and
+// the package stops being unit-testable off a Mac.
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -91,6 +91,45 @@ public struct WatchAPIClient: Sendable {
             throw WatchAPIError.badStatus
         }
         return WatchEstimateParser.parse(data)
+    }
+
+    /// `POST /v1/privacy/export`
+    ///
+    /// Requests a data export. The watch simply triggers the request and
+    /// notifies the user that the export is being processed on the server.
+    public func requestDataExport(userId: String) async throws -> Bool {
+        let url = baseURL.appendingPathComponent("v1/privacy/export")
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(userId, forHTTPHeaderField: "x-user-id")
+        request.httpBody = try? JSONEncoder().encode([String: String]())
+
+        let (_, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            return false
+        }
+        return true
+    }
+
+    /// `POST /v1/privacy/erase`
+    ///
+    /// Triggers the account erasure process.
+    public func requestAccountErasure(userId: String, reason: String) async throws -> Bool {
+        let url = baseURL.appendingPathComponent("v1/privacy/erase")
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(userId, forHTTPHeaderField: "x-user-id")
+        request.httpBody = try? JSONEncoder().encode(["reason": reason])
+
+        let (_, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            return false
+        }
+        return true
     }
 
     public enum WatchAPIError: Error, Equatable {

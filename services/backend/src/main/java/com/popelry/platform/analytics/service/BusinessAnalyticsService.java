@@ -91,7 +91,10 @@ public class BusinessAnalyticsService {
             "SELECT COUNT(*) FROM bookings WHERE state IN"
                 + " ('PAID','CONFIRMED','IN_PROGRESS','COMPLETED','REVIEWED')",
             Integer.class);
-    Integer paid = jdbc.queryForObject("SELECT COUNT(*) FROM payments WHERE status IN ('CAPTURED','PARTIALLY_REFUNDED')", Integer.class);
+    Integer paid =
+        jdbc.queryForObject(
+            "SELECT COUNT(*) FROM payments WHERE status IN ('CAPTURED','PARTIALLY_REFUNDED')",
+            Integer.class);
     Integer captured = paid == null ? 0 : paid;
     Integer total = created == null ? 0 : created;
     double rate = total == 0 ? 0.0 : Math.round((captured * 10000.0 / total)) / 100.0;

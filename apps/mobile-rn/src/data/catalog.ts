@@ -57,7 +57,13 @@ export const SKILL_LABELS: Record<string, string> = {
   interview_prep: 'Interview prep',
 };
 
-const LANGUAGE_LABELS: Record<string, string> = {
+/**
+ * Language code to display label, the same ten rows as the `languages` table.
+ * Exported so surfaces like the hero can count what the platform actually
+ * offers instead of hard-coding a number that drifts the moment a language is
+ * added — which is exactly how a shipped "10" stopped being true.
+ */
+export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',
   hi: 'Hindi',
   te: 'Telugu',

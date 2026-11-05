@@ -95,4 +95,38 @@ class AppStrings {
   static const String emergencyMessage =
       'Please contact local emergency services now. popelry is not an emergency '
       'response service and cannot dispatch help.';
+
+  // Privacy and data-subject rights (Stage 9). Export is the right of access;
+  // erasure is the right to be forgotten. Both act on the caller's own identity.
+  static const String privacyTitle = 'Privacy & your data';
+  static const String privacySubtitle =
+      'Download everything we hold about you, or erase your account.';
+  static const String privacyExportTitle = 'Download your data';
+  static const String privacyExportDescription =
+      'A copy of your account, profile, bookings, messages and AI records.';
+  static const String privacyExportCta = 'Request my data';
+  static const String privacyExportWorking = 'Preparing your export…';
+  static const String privacyExportSuccess = 'Your export is ready.';
+  static const String privacyExportError = 'The export could not be prepared.';
+  static const String privacyEraseTitle = 'Erase my account';
+  static const String privacyEraseDescription =
+      'Anonymise your account and remove your personal identifiers.';
+  static const String privacyEraseWarning =
+      'This is permanent. Financial records are kept where the law requires, and '
+      'open disputes are preserved.';
+  static const String privacyEraseCta = 'Erase my account';
+  static const String privacyEraseConfirm = 'Erase my account now? This cannot be undone.';
+  static const String privacyEraseConfirmCta = 'Yes, erase it';
+  static const String privacyEraseCancel = 'Cancel';
+  static const String privacyEraseWorking = 'Erasing…';
+  static const String privacyEraseSuccess = 'Your account has been anonymised.';
+  static const String privacyEraseAlreadyDone = 'Your account was already anonymised.';
+  static const String privacyEraseError = 'The erasure could not be completed.';
+  static const String privacyReference = 'Reference';
+  static const String privacyEraseReason = 'MOBILE_APP_REQUEST';
+
+  // Shown while the app has no sign-in: the authenticated privacy endpoints act on
+  // a verified identity, so offering the buttons without a session would only fail.
+  static const String privacyDisabledNotice =
+      'These controls need a signed-in session, which is not available in this build yet.';
 }

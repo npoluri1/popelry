@@ -14,8 +14,8 @@ import org.springframework.http.HttpStatus;
  * Stage 8, items D4 and D5 — the technical and business dashboards.
  *
  * <p>The assertions are about shape and access, not values: a suite shares one database, so exact
- * counts are not stable. What must be true is that the endpoints return real aggregates to staff and
- * refuse a customer — presence numbers and money are not customer-visible.
+ * counts are not stable. What must be true is that the endpoints return real aggregates to staff
+ * and refuse a customer — presence numbers and money are not customer-visible.
  */
 class AnalyticsEndpointsTest extends ApiTestSupport {
 

@@ -13,6 +13,8 @@ Flow, in order:
   6. Output validation
   7. Server-side re-validation against the live catalog
   8. PII re-check on output
+  9. Outbound redaction of anything the re-check found
+  10. Self-evaluation gate (AI_GUARDRAILS §10) before the text is returned
 """
 
 from __future__ import annotations
@@ -30,7 +32,9 @@ from app.core.orchestrator import run_intake
 from app.core.revalidation import CatalogView, IntakeRevalidator, RevalidationResult
 from app.providers.base import LLMError
 from app.providers.registry import CircuitOpenError, get_provider
-from app.safety.pipeline import SafetyContext, SafetyPipeline, SafetyVerdict
+from app.safety.metrics import REVALIDATION_DROP, SELF_EVALUATION_FAILED, guardrail_metrics
+from app.safety.pipeline import PiiDetector, SafetyContext, SafetyPipeline, SafetyVerdict
+from app.safety.self_evaluation import evaluate
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +100,8 @@ async def intake_endpoint(request: Request, payload: IntakeRequest) -> IntakeRes
 
     # [3-5] PII detection, safety classification, prompt injection.
     pre = pipeline.pre_model(payload.text, context)
+    # Guardrail coverage: every flag a control raised is a control that fired.
+    guardrail_metrics.record_flags(pre.flags)
 
     if pre.verdict is SafetyVerdict.EMERGENCY:
         # FSD 3.6, 6.22: route to local emergency services, halt the normal flow.
@@ -171,13 +177,48 @@ async def intake_endpoint(request: Request, payload: IntakeRequest) -> IntakeRes
     # [10] PII re-check on output. A model can echo PII back from a document it
     #     was shown, so output needs the same treatment as input.
     post = pipeline.post_model(result.ai_summary or "", result.model_dump(), context)
+    guardrail_metrics.record_flags(post.flags)
+
+    # [10b] Outbound redaction. The check above *finds* the PII; this is what
+    #     keeps it out of the text that leaves. A detection with no redaction is
+    #     a log line, not a control.
+    raw_summary = result.ai_summary or ""
+    summary = PiiDetector.redact(raw_summary)
+    outbound_redacted = summary != raw_summary
 
     flags: list[str] = [*pre.flags, *post.flags]
     safety_payload: dict[str, Any] = {"flags": flags, "escalation": None}
     if revalidated.blocked_as_regulated:
         flags.append("REGULATED_DOMAIN")
+        guardrail_metrics.record("REGULATED_DOMAIN")
     if revalidated.was_modified:
         flags.append("OUTPUT_REVALIDATED")
+    if revalidated.dropped_category or revalidated.dropped_subcategory or revalidated.dropped_skills:
+        guardrail_metrics.record(REVALIDATION_DROP)
+
+    # [11] Self-evaluation gate (AI_GUARDRAILS §10). The classification, the
+    #     re-validated keys and the routing still go back — dropping the whole
+    #     intake would take the customer's request down with a summary — but a
+    #     text that fails a check is not returned. Withholding the summary is the
+    #     safe failure: a summary is convenience, a classification is the product.
+    evaluation = evaluate(
+        text=summary,
+        disclosure="ai_assistant",
+        confidence=result.confidence,
+        category_key=result.category_key,
+        catalog_has_category=(
+            None
+            if catalog is None or result.category_key is None
+            else catalog.has_category(result.category_key)
+        ),
+    )
+    guardrail_metrics.record("SELF_EVALUATION_RUN")
+    if not evaluation.passed:
+        flags.append("SELF_EVALUATION_FAILED")
+        guardrail_metrics.record(SELF_EVALUATION_FAILED)
+        for check in evaluation.failed:
+            guardrail_metrics.record(f"SELF_EVALUATION_FAILED_{check.name.upper()}")
+        summary = ""
 
     return IntakeResponse(
         session_id=session_id,
@@ -190,7 +231,7 @@ async def intake_endpoint(request: Request, payload: IntakeRequest) -> IntakeRes
         skills_required=result.skills_required,
         recommended_action=result.recommended_action.value,
         clarifying_questions=[q.model_dump() for q in result.clarifying_questions],
-        ai_summary=result.ai_summary,
+        ai_summary=summary or None,
         confidence=result.confidence,
         safety=safety_payload,
         disclosure="ai_assistant",
@@ -202,6 +243,11 @@ async def intake_endpoint(request: Request, payload: IntakeRequest) -> IntakeRes
             "cost_minor": usage.cost_minor,
             "latency_ms": _ms(started),
             "revalidation_notes": revalidated.notes,
+            # The gate's result travels with the session so a failed check is
+            # reconstructable from `ai_sessions` (§1 rule 10) rather than only
+            # visible in a process-local counter.
+            "self_evaluation": evaluation.to_client(),
+            "outbound_redacted": outbound_redacted,
         },
     )
 

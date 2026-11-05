@@ -16,8 +16,10 @@
 set -euo pipefail
 
 COMPOSE="docker compose -f infra/docker/docker-compose.yml"
-TEST_DB_USER="popelry"
-TEST_DB_PASSWORD="local-dev-only-not-a-secret"
+COMPOSE_FILE="infra/docker/docker-compose.yml"
+# Read from the compose file so this script and the Makefile cannot drift apart.
+TEST_DB_USER="$(sed -n 's/^ *POSTGRES_USER: *//p' "$COMPOSE_FILE" | head -1)"
+TEST_DB_PASSWORD="$(sed -n 's/^ *POSTGRES_PASSWORD: *//p' "$COMPOSE_FILE" | head -1)"
 TEST_DB_NAME="popelry_test"
 MAVEN_IMAGE="maven:3.9-eclipse-temurin-21"
 

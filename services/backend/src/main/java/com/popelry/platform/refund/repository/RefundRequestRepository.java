@@ -37,8 +37,7 @@ public class RefundRequestRepository {
         .query(
             "SELECT customer_id, state FROM bookings WHERE id = ?",
             (rs, rowNum) ->
-                new BookingContext(
-                    rs.getObject("customer_id", UUID.class), rs.getString("state")),
+                new BookingContext(rs.getObject("customer_id", UUID.class), rs.getString("state")),
             bookingId)
         .stream()
         .findFirst();
@@ -74,7 +73,9 @@ public class RefundRequestRepository {
     return total == null ? 0L : total;
   }
 
-  /** The most recently posted refund for a payment — used to link an approved request to its entry. */
+  /**
+   * The most recently posted refund for a payment — used to link an approved request to its entry.
+   */
   public UUID latestRefundId(UUID paymentId) {
     return jdbc
         .query(
@@ -130,8 +131,7 @@ public class RefundRequestRepository {
   }
 
   /** Moves a pending request to its decision. Returns rows updated (0 when already decided). */
-  public int decide(
-      UUID id, String state, UUID decidedBy, String notes, UUID refundId) {
+  public int decide(UUID id, String state, UUID decidedBy, String notes, UUID refundId) {
     return jdbc.update(
         "UPDATE refund_requests SET state = CAST(? AS VARCHAR(20)), decided_by = ?,"
             + " decided_at = now(), decision_notes = ?, refund_id = ? WHERE id = ? AND state = 'PENDING'",

@@ -45,7 +45,9 @@ public class AdminAnalyticsController {
     return ApiResponse.ok(analytics.overview());
   }
 
-  /** System-health signals: intake latency, the webhook queue, state distributions, audit volume. */
+  /**
+   * System-health signals: intake latency, the webhook queue, state distributions, audit volume.
+   */
   @GetMapping("/technical")
   public ApiResponse<TechnicalSnapshot> technical() {
     return ApiResponse.ok(technical.technical());

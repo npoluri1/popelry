@@ -15,7 +15,7 @@ import {
   type ExpertProfile,
   type ProfileSource,
 } from '@/lib/expert-profile';
-import { devBookingsEnabled } from '@/lib/booking-api';
+import { bookingSessionEnabled } from '@/lib/booking-api';
 import { fetchEstimate } from '@/lib/pricing';
 
 /**
@@ -90,10 +90,12 @@ export default async function ExpertProfilePage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const [tProfile, tShortlist, tExpert] = await Promise.all([
+  const [tProfile, tShortlist, tExpert, bookingEnabled] = await Promise.all([
     getTranslations('profile'),
     getTranslations('shortlist'),
     getTranslations('expert'),
+    // Session-aware: a signed-in customer can book even where the dev seam is off.
+    bookingSessionEnabled(),
   ]);
 
   // Both fetches in parallel. They are independent — one is the profile, the other
@@ -195,7 +197,7 @@ export default async function ExpertProfilePage({
         <BookingPanel
           expertId={profile.id}
           expertName={profile.name}
-          enabled={devBookingsEnabled()}
+          enabled={bookingEnabled}
           initialEstimate={estimate}
         />
       </div>

@@ -29,8 +29,7 @@ public class DeviceTokenRepository {
    * <p>Idempotent by token: a retried registration returns the same row id, and a token that was
    * revoked (sign-out) is un-revoked when it registers again.
    */
-  public UUID upsert(
-      UUID userId, String platform, String token, String locale, String appVersion) {
+  public UUID upsert(UUID userId, String platform, String token, String locale, String appVersion) {
     UUID id =
         jdbc.queryForObject(
             "INSERT INTO device_tokens (id, user_id, platform, token, locale, app_version,"

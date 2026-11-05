@@ -485,6 +485,34 @@ public class ExpertRepository {
             + " WHERE is_available_now AND (available_until IS NULL OR available_until <= now())");
   }
 
+  /**
+   * Re-asserts presence for the demo supply (V7/V15).
+   *
+   * <p>The demo experts claim a two-hour window at migration time, and it expires by design —
+   * "exactly how the live flag behaves in production", says V7. But nothing in a showcase stack
+   * re-claims it, so a stack older than two hours answers the available-now query with an empty
+   * list and every client falls back to its bundled seed, which is the bug that reads as "chat,
+   * audio and video do nothing". This re-asserts the window; it is called only by the demo
+   * presence refresher, and never touches real experts — production presence is claimed by the
+   * expert through {@code /v1/experts/me/presence}, never by a timer.
+   */
+  public int refreshDemoPresence(java.time.Instant until) {
+    return jdbc.update(
+        """
+        UPDATE experts e
+        SET is_available_now = TRUE,
+            available_until = ?,
+            presence_updated_at = now()
+        FROM users u
+        WHERE u.id = e.user_id
+          AND u.email::text LIKE 'expert%@demo.popelry.in'
+          AND e.status = 'ACTIVE'
+          AND e.verification_status = 'VERIFIED'
+          AND e.profile_published_at IS NOT NULL
+        """,
+        toTimestamp(until));
+  }
+
   // -------------------------------------------------------------- trust score
 
   public void saveTrustScore(UUID expertId, double score, int version, String componentsJson) {

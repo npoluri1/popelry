@@ -58,9 +58,9 @@
   --border-strong: #d6d1e8;
 
   /* Gradients */
-  --gradient-hero: linear-gradient(140deg, #2e1065 0%, #6d28d9 48%, #a855f7 100%);
-  --gradient-brand: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
-  --gradient-warm: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  --gradient-hero: radial-gradient(ellipse at top, #4c1d95 0%, #2e1065 40%, #0f051e 100%);
+  --gradient-brand: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #d8b4fe 100%);
+  --gradient-warm: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fef3c7 100%);
 
   /* Space, 4px base */
   --space-1: 0.25rem;
@@ -279,6 +279,14 @@ svg {
   width: 100%;
 }
 
+/* The brand and the action cluster never shrink; the nav between them takes
+   the leftover width and scrolls if there is not enough of it. Without this
+   the flex defaults squeeze the labels and the icons misalign at 860–1200px. */
+.brand,
+.site-header__actions {
+  flex-shrink: 0;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -307,15 +315,34 @@ svg {
   display: none;
   gap: var(--space-1);
   margin-inline-start: var(--space-4);
+  /* Eleven icon+label entries do not fit every width the header shows at
+     (860px up). Rather than wrapping inside a fixed-height header or pushing
+     the actions off the edge, the row scrolls sideways — all entries stay
+     reachable and nothing overlaps. */
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-muted);
   transition: background var(--transition-fast), color var(--transition-fast);
+}
+.nav__link svg {
+  flex: none;
 }
 .nav__link:hover {
   background: var(--brand-50);
@@ -2231,9 +2258,687 @@ svg {
   margin-top: var(--space-10);
 }
 
+/* Supply-side recruiting band (Stage 10). Deliberately the one warm, dark
+   surface on the page: the rest of the funnel recruits demand, and a visitor
+   must be able to tell the expert pitch apart from the customer pitch at a
+   glance. The amber wash over the brand gradient carries the human/expert
+   signal the AI-versus-human split uses everywhere else. */
+.recruit-band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(120% 150% at 0% 0%, rgb(251 191 36 / 0.24) 0%, transparent 55%),
+    linear-gradient(135deg, var(--brand-950) 0%, var(--brand-800) 58%, var(--brand-700) 100%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-inverse);
+}
+
+.recruit-band__copy {
+  max-width: 48ch;
+}
+
+.recruit-band__eyebrow {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: rgb(251 191 36 / 0.16);
+  border: 1px solid rgb(251 191 36 / 0.45);
+  color: var(--accent-400);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recruit-band__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  color: var(--text-inverse);
+}
+
+.recruit-band__body {
+  margin: var(--space-3) 0 0;
+  color: rgb(255 255 255 / 0.82);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.recruit-band .btn--warm {
+  flex: none;
+}
+
 @media (max-width: 640px) {
   .expert-card__footer {
     flex-direction: column;
     align-items: stretch;
   }
+  .recruit-band {
+    padding: var(--space-6);
+  }
+  .recruit-band .btn--warm {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* =====================================================================
+   Visual polish
+   =====================================================================
+   A refinement pass over the screens that already exist: richer colour,
+   depth and motion on what is already there. Deliberately appended rather
+   than woven in, so it reads — and can be reversed — as one thing.
+
+   Every rule below changes colour, gradient, shadow or transform only. No
+   rule changes size, spacing or flow, so the layout the rest of the
+   stylesheet sets is untouched. The one exception is `.card`, below, which
+   had no rule at all.
+   ===================================================================== */
+
+/* Smooth in-page anchors and a brand-coloured text selection. */
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: #ddd6fe;
+  color: var(--brand-950);
+}
+
+/* A visible focus ring.
+   The hover states below are decoration; this is the one a keyboard user
+   depends on, so it is never removed for looking busier. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   Card surface (privacy and expert-onboarding pages)
+   ---------------------------------------------------------------------
+   These pages rendered as unstyled text because no `.card` rule existed. */
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), border-color var(--transition-base);
+}
+.card:hover {
+  border-color: var(--brand-100);
+  box-shadow: var(--shadow-md);
+}
+.card h2 {
+  font-size: var(--text-xl);
+  color: var(--brand-950);
+  margin-bottom: var(--space-2);
+}
+
+/* ---------------------------------------------------------------------
+   Chrome: header, nav, tab bar
+   --------------------------------------------------------------------- */
+.site-header {
+  box-shadow: 0 1px 0 var(--border), 0 10px 30px rgb(30 10 74 / 0.06);
+}
+.tabbar {
+  box-shadow: 0 -10px 30px rgb(30 10 74 / 0.07);
+}
+.nav__link {
+  transition: background var(--transition-fast), color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+.nav__link:hover {
+  box-shadow: inset 0 0 0 1px var(--brand-100);
+}
+
+/* The active tab gets a gradient marker, so the current section is legible
+   at a glance on the phone layout where the tab bar is the main navigation. */
+.tabbar__item--active {
+  position: relative;
+}
+.tabbar__item--active::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+}
+
+/* ---------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------- */
+.btn--primary,
+.btn--warm {
+  background-size: 170% 170%;
+  background-position: 0% 50%;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    background-position var(--transition-base), color var(--transition-fast);
+}
+.btn--primary:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 16px 34px rgb(124 58 237 / 0.42);
+}
+.btn--warm:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 16px 34px rgb(245 158 11 / 0.42);
+}
+.btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* ---------------------------------------------------------------------
+   Hero
+   --------------------------------------------------------------------- */
+/* Brighten the amber light source so the gradient stops reading as a flat
+   band; the heading already clips a gradient, so the technique is in use. */
+.hero::before {
+  opacity: 0.62;
+}
+
+/* ---------------------------------------------------------------------
+   Category cards
+   --------------------------------------------------------------------- */
+.cat-card {
+  position: relative;
+}
+/* A colour edge that fades in on hover, marking the card as a destination. */
+.cat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  background: var(--gradient-brand);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+.cat-card:hover::before {
+  opacity: 1;
+}
+.cat-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+.cat-card__icon {
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+.cat-card:hover .cat-card__icon {
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: var(--shadow-sm);
+}
+.cat-card__icon--violet {
+  background: linear-gradient(135deg, #ede9fe, #d8b4fe);
+}
+.cat-card__icon--amber {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+.cat-card__icon--teal {
+  background: linear-gradient(135deg, #cffafe, #a5f3fc);
+}
+.cat-card__icon--rose {
+  background: linear-gradient(135deg, #ffe4e6, #fecdd3);
+}
+
+/* ---------------------------------------------------------------------
+   Expert cards
+   --------------------------------------------------------------------- */
+.expert-card {
+  position: relative;
+}
+/* A hairline brand glow along the top edge that appears with the lift. */
+.expert-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--gradient-brand);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+.expert-card:hover {
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--brand-100);
+}
+.expert-card:hover::before {
+  opacity: 1;
+}
+.avatar {
+  box-shadow: 0 6px 16px rgb(30 10 74 / 0.18), 0 0 0 3px rgb(255 255 255 / 0.9);
+}
+
+/* ---------------------------------------------------------------------
+   How it works
+   --------------------------------------------------------------------- */
+.step {
+  transition: transform var(--transition-base), box-shadow var(--transition-base),
+    border-color var(--transition-base), background var(--transition-base);
+}
+.step:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+  box-shadow: var(--shadow-md);
+}
+/* The index becomes a gradient token, so the four steps read as one path. */
+.step__index {
+  background: var(--gradient-brand);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-brand);
+}
+
+/* ---------------------------------------------------------------------
+   Trust strip
+   --------------------------------------------------------------------- */
+.trust-strip {
+  background: linear-gradient(160deg, var(--surface-muted) 0%, var(--brand-50) 100%);
+}
+.trust-item__icon {
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---------------------------------------------------------------------
+   Footer
+   --------------------------------------------------------------------- */
+.site-footer__link {
+  transition: color var(--transition-fast);
+}
+.site-footer__link:hover {
+  color: var(--brand-700);
+}
+
+/* Reduced motion is honoured, not assumed: the transition tokens are already
+   set to 0ms under this query, and the transforms are neutralised here so a
+   hover cannot animate for someone who asked it not to. */
+@media (prefers-reduced-motion: reduce) {
+  .cat-card:hover,
+  .expert-card:hover,
+  .step:hover {
+    transform: none;
+  }
+}
+
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} } .animate-float{animation:float 3s ease-in-out infinite;} @keyframes pulse-glow { 0%,100%{box-shadow:var(--shadow-xs)} 50%{box-shadow:var(--shadow-glow)} } .animate-glow{animation:pulse-glow 2.5s ease-in-out infinite;}
+
+/* ---------------------------------------------------------------------
+   Auth surfaces: sign-in, sign-up, account, forms
+   --------------------------------------------------------------------- */
+.auth-page {
+  max-width: 720px;
+}
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.field label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--brand-950);
+}
+.field input,
+.field select,
+.field textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--brand-950);
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--brand-600);
+}
+.field__hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted, #6b7280);
+}
+.form-error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: var(--text-sm);
+}
+.form-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--brand-950);
+  font-size: var(--text-sm);
+}
+.form-subhead {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-md, 1rem);
+  font-weight: 700;
+  color: var(--brand-950);
+}
+.auth-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-2);
+}
+.auth-tabs__tab {
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #6b7280);
+  cursor: pointer;
+}
+.auth-tabs__tab--active {
+  color: var(--brand-700, var(--brand-600));
+  border-bottom-color: var(--brand-600);
+}
+.auth-alt {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted, #6b7280);
+}
+.auth-alt a {
+  font-weight: 600;
+}
+.account-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.account-menu--loading {
+  min-width: 120px;
+  min-height: 32px;
+}
+.account-menu__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--brand-950);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lang--switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--brand-950);
+}
+.lang--switch select {
+  font: inherit;
+  font-size: var(--text-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+  padding: 2px 4px;
+}
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.session-list__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.session-list__time {
+  color: var(--text-muted, #6b7280);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------
+   Astro surfaces: horoscope, kundli, matching, reports
+   --------------------------------------------------------------------- */
+.astro-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.astro-signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--space-1);
+}
+.astro-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font: inherit;
+  padding: 10px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.astro-sign:hover {
+  border-color: var(--brand-100);
+}
+.astro-sign--active {
+  border-color: var(--brand-600);
+  box-shadow: var(--shadow-sm);
+}
+.astro-sign__glyph {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.astro-sign__name {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--brand-950);
+}
+.astro-sign__en {
+  font-size: 10px;
+  color: var(--text-muted, #6b7280);
+}
+.astro-reading,
+.astro-chart,
+.astro-match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.astro-reading__meta {
+  margin: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted, #6b7280);
+}
+.astro-reading__headline {
+  margin: 0;
+  font-size: var(--text-xl);
+  color: var(--brand-950);
+}
+.astro-reading__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.astro-reading__grid dt {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brand-700, var(--brand-600));
+}
+.astro-reading__grid dd {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--brand-950);
+}
+.astro-reading__lucky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--brand-950);
+}
+.astro-reading__lucky span {
+  padding: 4px 10px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-full, 999px);
+}
+.astro-reading__do {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.astro-reading__section {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--brand-700, var(--brand-600));
+}
+.astro-reading__disclaimer {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted, #6b7280);
+  border-top: 1px dashed var(--border);
+  padding-top: var(--space-2);
+}
+.astro-chart__line {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.astro-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.astro-table th,
+.astro-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.astro-table th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #6b7280);
+}
+.dosha-flag {
+  color: #b45309;
+}
+.astro-match__score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-md, 1rem);
+}
+.astro-match__score strong {
+  font-size: 1.6rem;
+  color: var(--brand-950);
+}
+.astro-match__band {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-full, 999px);
+  background: var(--brand-50, #f5f3ff);
+  color: var(--brand-700, var(--brand-600));
+}
+.astro-match__band--not_recommended {
+  background: #fef2f2;
+  color: #991b1b;
+}
+.astro-match__bar {
+  height: 8px;
+  border-radius: var(--radius-full, 999px);
+  background: var(--border);
+  overflow: hidden;
+}
+.astro-match__bar span {
+  display: block;
+  height: 100%;
+  background: var(--gradient-brand, linear-gradient(90deg, #7c3aed, #a855f7));
+}
+.birth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+}
+
+/* ---------------------------------------------------------------------
+   Wallet
+   --------------------------------------------------------------------- */
+.wallet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.wallet__label {
+  margin: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted, #6b7280);
+}
+.wallet__amount {
+  margin: 4px 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--brand-950);
+}
+.wallet__currency,
+.wallet__credit {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted, #6b7280);
+}
+.wallet__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
 }

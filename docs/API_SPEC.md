@@ -858,7 +858,10 @@ held for operator replay rather than dropped.
 2. **Rate limits** — the numbers above are placeholders. They need real traffic data after the pilot.
 3. **GraphQL** — not adopted. Mobile and web both need predictable, cacheable, band-limited endpoints. REST is the better fit for a bandwidth-metered product.
 4. **Partner API** — business accounts will eventually need scoped access for their employees. Defer until V7; decide the tenancy model before designing it.
-5. **Error catalogue localisation** — `message` is user-facing but currently English. Needs a `message_key` so the client can localize from its own catalogue.
+5. **Error catalogue localisation** — ✅ Resolved. `ApiErrorResponse` emits `message_key`
+   (`@JsonProperty("message_key")`) alongside the human English `message`; web proxies it and clients
+   resolve it from their own catalogue. Still open: the per-locale *catalogues themselves* need
+   translating, and an unmapped key must fall back to `message` rather than render the key.
 
 ---
 

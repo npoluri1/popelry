@@ -8,6 +8,7 @@ import com.popelry.platform.auth.service.TotpGenerator;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * The Stage 1 exit gate, exercised over real HTTP.
@@ -40,6 +42,8 @@ class AuthFlowTest {
 
   @Autowired private LoggingOtpSender otpSender;
 
+  @Autowired private JdbcTemplate jdbc;
+
   @Test
   @DisplayName("register → verify → login → MFA → role-scoped access, and 403 across users")
   void stage1ExitGate() {
@@ -47,7 +51,8 @@ class AuthFlowTest {
     String email = "flow+" + suffix + "@example.com";
     String phone = "+9198" + suffix;
 
-    // 1. Register. Onboarding is country, language, city, credential.
+    // 1. Register. Onboarding is country, language, city, credential; bio and interests are
+    // optional extras the form now captures, and must survive into user_profiles.
     JsonNode registered =
         post(
             "/v1/auth/register",
@@ -56,7 +61,9 @@ class AuthFlowTest {
                 "email", email,
                 "phone", phone,
                 "password", PASSWORD,
-                "preferred_language", "en"),
+                "preferred_language", "en",
+                "bio", "Engineer who repairs bicycles on weekends.",
+                "interests", List.of("DIY", "Cycling", " cycling ")),
             null,
             HttpStatus.CREATED);
     String accessToken = registered.at("/data/access_token").asText();
@@ -65,6 +72,22 @@ class AuthFlowTest {
     assertThat(registered.at("/success").asBoolean()).isTrue();
     assertThat(accessToken).isNotBlank();
     assertThat(registered.at("/data/roles").toString()).contains("CUSTOMER");
+
+    // The optional fields are stored permanently, not discarded once the session is minted.
+    // Interests arrive trimmed and de-duplicated: the service sanitises free-tag input.
+    String storedBio =
+        jdbc.queryForObject(
+            "SELECT bio FROM user_profiles WHERE user_id = ?",
+            String.class,
+            UUID.fromString(userId));
+    assertThat(storedBio).isEqualTo("Engineer who repairs bicycles on weekends.");
+    // The TEXT[] comes back as the driver's array type; unwrap it inside the row mapper.
+    List<String> storedInterests =
+        jdbc.queryForObject(
+            "SELECT interests FROM user_profiles WHERE user_id = ?",
+            (rs, n) -> java.util.Arrays.asList((String[]) rs.getArray(1).getArray()),
+            UUID.fromString(userId));
+    assertThat(storedInterests).containsExactly("DIY", "Cycling");
 
     // 2. The token works on an authenticated endpoint.
     JsonNode profile = get("/v1/profile", accessToken, HttpStatus.OK);

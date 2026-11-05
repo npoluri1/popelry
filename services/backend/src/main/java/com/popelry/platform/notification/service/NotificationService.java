@@ -72,7 +72,8 @@ public class NotificationService {
 
     List<DeviceToken> tokens = deviceTokens.activeFor(userId);
     PushSender.PushMessage template =
-        new PushSender.PushMessage(null, null, templateCode, title, body, data == null ? Map.of() : data);
+        new PushSender.PushMessage(
+            null, null, templateCode, title, body, data == null ? Map.of() : data);
     PushDispatcher.PushSummary summary = dispatcher.dispatch(tokens, template);
 
     if (summary.attempted() == 0) {

@@ -3,8 +3,22 @@ import { getTranslations } from 'next-intl/server';
 import { initialsFor, languageLabel, skillLabel, type ExpertSeed } from '@/lib/experts';
 import { formatMoney, type Market } from '@/lib/market';
 import { ChatIcon, PhoneIcon, ShieldCheckIcon, StarIcon, VideoIcon } from './icons';
+import { routing, type Locale } from '@/i18n/routing';
 
 export type AvatarTone = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
+
+type ConsultationType = 'CHAT' | 'AUDIO' | 'VIDEO';
+
+/** The three live-action controls all lead to the same booking panel, with the mode preselected. */
+const LIVE_CONTROLS: Readonly<{
+  key: ConsultationType;
+  icon: React.ComponentType<{ size: number }>;
+  translationKey: string;
+}>[] = [
+  { key: 'CHAT', icon: ChatIcon, translationKey: 'chat' },
+  { key: 'AUDIO', icon: PhoneIcon, translationKey: 'audio' },
+  { key: 'VIDEO', icon: VideoIcon, translationKey: 'video' },
+];
 
 /**
  * Expert card.
@@ -15,19 +29,22 @@ export type AvatarTone = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
  * and the FSD's answer is a composite score where the components are visible
  * rather than a single opaque figure (FSD 6.9).
  *
- * The three action controls are links to the ask card rather than dead buttons.
- * Chat, audio and video are Stage 4 and Stage 6; until then the only honest
- * thing to do with them is route the customer into the intake flow that works,
- * and say so in the accessible name and the tooltip.
+ * The three action controls start a consult with the relevant mode already
+ * selected. The card is a browse surface, not a checkout, so the customer is
+ * routed to the expert profile where the booking panel asks for duration,
+ * price confirmation and the actual booking. The mode hint is enough to remove
+ * the dead-click problem without turning the card into a paywall.
  */
 export async function ExpertCard({
   expert,
   market,
   tone,
+  locale,
 }: {
   expert: ExpertSeed;
   market: Market;
   tone: AvatarTone;
+  locale: Locale;
 }) {
   const t = await getTranslations('expert');
   const tb = await getTranslations('booking');
@@ -35,6 +52,8 @@ export async function ExpertCard({
   const rate = formatMoney(expert.rates[market.code], market);
   const repeatPercent = Math.round(expert.repeatRate * 100);
   const responsePercent = Math.round(expert.trust.responseRate * 100);
+
+  const profileHref = `/${locale}/experts/${expert.id}`;
 
   return (
     <article className="expert-card">
@@ -117,18 +136,17 @@ export async function ExpertCard({
       </div>
 
       <div className="expert-card__actions">
-        <a className="btn btn--ghost" href="#ask" title={t('startsWithIntake')}>
-          <ChatIcon size={15} />
-          {tb('chat')}
-        </a>
-        <a className="btn btn--ghost" href="#ask" title={t('startsWithIntake')}>
-          <PhoneIcon size={15} />
-          {tb('audio')}
-        </a>
-        <a className="btn btn--ghost" href="#ask" title={t('startsWithIntake')}>
-          <VideoIcon size={15} />
-          {tb('video')}
-        </a>
+        {LIVE_CONTROLS.map(({ key, icon: Icon, translationKey }) => (
+          <a
+            key={key}
+            className="btn btn--ghost"
+            href={`${profileHref}?consultation=${key}`}
+            title={tb('chatHint')}
+          >
+            <Icon size={15} />
+            {tb(translationKey)}
+          </a>
+        ))}
       </div>
     </article>
   );

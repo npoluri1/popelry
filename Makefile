@@ -9,6 +9,14 @@ COMPOSE := docker compose -f infra/docker/docker-compose.yml
 MVNW  := cd services/backend && ./mvnw
 PY    := cd services/ai-platform && uv run
 
+# The test database's credentials are read from the running container rather than
+# copied here. `make up` creates `popelry`, never `popelry_test`, and
+# application.yml's test profile hardcodes a password that matches neither — so a
+# bare `mvn test` fails with "password authentication failed" and reads as a
+# broken suite instead of a missing database.
+TEST_DB_USER := popelry
+TEST_DB_NAME := popelry_test
+
 .PHONY: help
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -108,8 +116,24 @@ test-ai: ## AI platform tests (coverage gate enforced)
 	$(PY) pytest
 
 .PHONY: test-backend
-test-backend: ## Backend tests with a local JDK. Needs a Postgres at localhost:5432 (see `make up`)
+test-backend: ## Backend tests with a local JDK 21. Needs popelry_test and SPRING_DATASOURCE_PASSWORD
+	@if [ -z "$$SPRING_DATASOURCE_PASSWORD" ]; then \
+		echo "SPRING_DATASOURCE_PASSWORD is unset, so the suite cannot reach $(TEST_DB_NAME)."; \
+		echo "Either export it, or run 'make test-backend-docker' — that needs no local JDK or database."; \
+		exit 1; \
+	fi; \
+	SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/$(TEST_DB_NAME) \
+	SPRING_DATASOURCE_USERNAME=$(TEST_DB_USER) \
 	$(MVNW) test
+
+.PHONY: test-db
+test-db: ## Create the popelry_test database in the Docker Postgres (needs Docker running)
+	@$(COMPOSE) up -d postgres
+	@until $(COMPOSE) exec -T postgres pg_isready -U $(TEST_DB_USER) >/dev/null 2>&1; do sleep 1; done
+	@$(COMPOSE) exec -T postgres psql -U $(TEST_DB_USER) -d postgres -tAc \
+		"SELECT 1 FROM pg_database WHERE datname='$(TEST_DB_NAME)'" | grep -q 1 \
+		|| $(COMPOSE) exec -T postgres createdb -U $(TEST_DB_USER) $(TEST_DB_NAME)
+	@echo "Ready. $(TEST_DB_NAME) on localhost:5432"
 
 .PHONY: test-backend-docker
 test-backend-docker: ## Backend tests in Docker — no local JDK or Maven required

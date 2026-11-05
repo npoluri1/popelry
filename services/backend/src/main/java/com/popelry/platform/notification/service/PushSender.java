@@ -11,9 +11,9 @@ import java.util.Map;
  * and ships only a local adapter. A deployed environment supplies a real adapter as a bean; nothing
  * above this line changes, which is the point of the seam.
  *
- * <p>{@link #send} must not throw for an ordinary provider refusal (an expired token, a rate limit):
- * a delivery that failed is data to record, not an exception that stops the fan-out to the user's
- * other devices. The dispatcher still defends against a provider that throws anyway.
+ * <p>{@link #send} must not throw for an ordinary provider refusal (an expired token, a rate
+ * limit): a delivery that failed is data to record, not an exception that stops the fan-out to the
+ * user's other devices. The dispatcher still defends against a provider that throws anyway.
  */
 public interface PushSender {
 

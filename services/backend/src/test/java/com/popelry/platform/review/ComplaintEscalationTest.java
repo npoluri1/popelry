@@ -77,7 +77,6 @@ class ComplaintEscalationTest extends BookingFixtures {
   }
 
   private String expertStatus(UUID expertId) {
-    return jdbc.queryForObject(
-        "SELECT status FROM experts WHERE id = ?", String.class, expertId);
+    return jdbc.queryForObject("SELECT status FROM experts WHERE id = ?", String.class, expertId);
   }
 }

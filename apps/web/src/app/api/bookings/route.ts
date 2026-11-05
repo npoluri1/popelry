@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import {
   BookingApiError,
+  bookingSessionEnabled,
   createBooking,
-  devBookingsEnabled,
   listMyBookings,
 } from '@/lib/booking-api';
 
@@ -46,7 +46,7 @@ const fail = (cause: unknown): NextResponse => {
 const CONSULTATION_TYPES = new Set(['CHAT', 'AUDIO', 'VIDEO']);
 
 export async function GET(): Promise<NextResponse> {
-  if (!devBookingsEnabled()) return disabled();
+  if (!(await bookingSessionEnabled())) return disabled();
   try {
     return NextResponse.json({ bookings: await listMyBookings() });
   } catch (cause) {
@@ -55,7 +55,7 @@ export async function GET(): Promise<NextResponse> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (!devBookingsEnabled()) return disabled();
+  if (!(await bookingSessionEnabled())) return disabled();
 
   let body: unknown;
   try {

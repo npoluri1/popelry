@@ -23,9 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
  * for a human to triage.
  *
  * <p>Suspension is a compare-and-set on the expert's status ({@code ACTIVE → SUSPENDED}), so it is
- * idempotent and never resurrects an expert an operator deliberately deactivated. The suspension and
- * the page are attempted after the complaint row is committed, and neither is allowed to fail the
- * report: a customer who reports harassment must not be turned away because a pager is down.
+ * idempotent and never resurrects an expert an operator deliberately deactivated. The suspension
+ * and the page are attempted after the complaint row is committed, and neither is allowed to fail
+ * the report: a customer who reports harassment must not be turned away because a pager is down.
  */
 @Service
 public class ComplaintService {
@@ -178,7 +178,10 @@ public class ComplaintService {
     try {
       OnCallPager.PageResult result = pager.page(page);
       if (!result.delivered()) {
-        log.error("on-call page for complaint {} was not delivered: {}", page.complaintId(), result.detail());
+        log.error(
+            "on-call page for complaint {} was not delivered: {}",
+            page.complaintId(),
+            result.detail());
       }
       return result.delivered();
     } catch (RuntimeException pagerFailure) {
@@ -190,9 +193,20 @@ public class ComplaintService {
   private void audit(UUID actorId, String action, UUID resourceId, String after, String reason) {
     try {
       audit.record(
-          actorId, "CUSTOMER", action, "complaint", resourceId, null, after, reason, null, null, null);
+          actorId,
+          "CUSTOMER",
+          action,
+          "complaint",
+          resourceId,
+          null,
+          after,
+          reason,
+          null,
+          null,
+          null);
     } catch (RuntimeException auditFailure) {
-      log.error("could not write audit row action={} complaint={}", action, resourceId, auditFailure);
+      log.error(
+          "could not write audit row action={} complaint={}", action, resourceId, auditFailure);
     }
   }
 

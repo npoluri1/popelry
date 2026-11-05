@@ -14,9 +14,9 @@ import org.springframework.stereotype.Repository;
  *
  * <p>A {@code calls} row is a session: it is opened with {@code started_at_server} when a call
  * begins and closed with {@code ended_at_server} when it ends. Those two server timestamps are the
- * only ones that matter — the same rule {@link com.popelry.platform.consultation.service.ConsultationMeter}
- * applies to the consultation. The call exists so the metering has something to bracket, not to
- * introduce a second source of time.
+ * only ones that matter — the same rule {@link
+ * com.popelry.platform.consultation.service.ConsultationMeter} applies to the consultation. The
+ * call exists so the metering has something to bracket, not to introduce a second source of time.
  *
  * <p>Participant identity is resolved by joining through the consultation to the booking and the
  * expert, so an endpoint never has to trust a user id from a request to decide who may join a call.
@@ -30,7 +30,9 @@ public class CallRepository {
     this.jdbc = jdbc;
   }
 
-  /** Booking context for starting a call; {@code consultationId} is null before the consultation. */
+  /**
+   * Booking context for starting a call; {@code consultationId} is null before the consultation.
+   */
   public Optional<CallContext> contextForBooking(UUID bookingId) {
     return jdbc
         .query(

@@ -1,0 +1,70 @@
+INFO:     Started server process [7104]
+INFO:     Waiting for application startup.
+2026-10-09 09:37:06,524 INFO root ai-platform starting
+INFO:     Application startup complete.
+ERROR:    [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8000): only one usage of each socket address (protocol/INFO:     127.0.0.1:61501 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51059 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55005 - "POST /internal/v1/astrology/intake HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60696 - "POST /internal/v1/astrology/intake HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52324 - "POST /internal/v1/astrology/intake HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52326 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52328 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50447 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50449 - "POST /internal/v1/intake HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:58664 - "POST /internal/v1/intake HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:58667 - "POST /internal/v1/intake HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:55146 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51760 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51762 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+2026-10-09 09:38:07,075 ERROR app.core.catalog catalog fetch failed and no usable cache: All connection attempts failed
+2026-10-09 09:38:07,075 ERROR app.api.routes.intake catalog unavailable; classification keys will be discarded
+INFO:     127.0.0.1:51764 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51768 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+2026-10-09 09:38:16,536 ERROR app.core.catalog catalog fetch failed and no usable cache: All connection attempts failed
+2026-10-09 09:38:16,536 ERROR app.api.routes.intake catalog unavailable; classification keys will be discarded
+INFO:     127.0.0.1:51771 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+2026-10-09 09:38:23,026 ERROR app.core.catalog catalog fetch failed and no usable cache: All connection attempts failed
+2026-10-09 09:38:23,026 ERROR app.api.routes.intake catalog unavailable; classification keys will be discarded
+INFO:     127.0.0.1:58229 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50665 - "GET /internal/v1/astrology/horoscope?sign=aries&language=en HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50667 - "GET /internal/v1/astrology/kundli/inputs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61098 - "GET /internal/v1/astrology/horoscope?sign=aries&language=en HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61100 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53263 - "POST /internal/v1/astrology/kundli HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:53265 - "POST /internal/v1/astrology/kundli HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:53268 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56244 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56246 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56248 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53830 - "POST /internal/v1/astrology/kundli HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53833 - "POST /internal/v1/astrology/match HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:53835 - "POST /internal/v1/astrology/report HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:59223 - "POST /internal/v1/astrology/match HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:59225 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59227 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52031 - "POST /internal/v1/astrology/match HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52033 - "POST /internal/v1/astrology/report HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:52038 - "POST /internal/v1/astrology/match HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52041 - "POST /internal/v1/astrology/report HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:49310 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65190 - "POST /internal/v1/astrology/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59497 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64145 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62911 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62913 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+2026-10-09 09:50:01,424 ERROR app.core.catalog catalog fetch failed and no usable cache: All connection attempts failed
+2026-10-09 09:50:01,424 ERROR app.api.routes.intake catalog unavailable; classification keys will be discarded
+INFO:     127.0.0.1:62915 - "POST /internal/v1/intake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58701 - "GET /internal/v1/astrology/horoscope?sign=aries&language=en HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58703 - "POST /internal/v1/astrology/kundli HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58706 - "POST /internal/v1/astrology/match HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58708 - "POST /internal/v1/astrology/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54641 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55057 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59512 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54774 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54774 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58489 - "GET /health/live HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58102 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58270 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /health HTTP/1.1" 200 OK

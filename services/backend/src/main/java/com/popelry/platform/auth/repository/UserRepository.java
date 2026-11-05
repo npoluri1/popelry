@@ -119,7 +119,9 @@ public class UserRepository {
       String phone,
       String passwordHash,
       String language,
-      UUID cityId) {
+      UUID cityId,
+      String bio,
+      List<String> interests) {
     UUID id = UUID.randomUUID();
     jdbc.update(
         "INSERT INTO users (id, country_code, email, phone, password_hash, status)"
@@ -129,12 +131,20 @@ public class UserRepository {
         email,
         phone,
         passwordHash);
+    // The TEXT[] cannot be handed to the varargs form — PostgreSQL has no implicit conversion
+    // from a Java List — so the array is created on the statement's own connection inside a
+    // PreparedStatementSetter, which JdbcTemplate closes for us. Opening a connection here to
+    // call createArrayOf would leak it.
     jdbc.update(
-        "INSERT INTO user_profiles (user_id, preferred_language, preferred_city_id)"
-            + " VALUES (?, ?, ?)",
-        id,
-        language,
-        cityId);
+        "INSERT INTO user_profiles (user_id, preferred_language, preferred_city_id, bio, interests)"
+            + " VALUES (?, ?, ?, ?, ?)",
+        ps -> {
+          ps.setObject(1, id);
+          ps.setString(2, language);
+          ps.setObject(3, cityId);
+          ps.setString(4, bio);
+          ps.setArray(5, ps.getConnection().createArrayOf("text", interests.toArray()));
+        });
     return id;
   }
 
@@ -149,6 +159,38 @@ public class UserRepository {
   public void markEmailVerified(UUID userId) {
     jdbc.update(
         "UPDATE users SET email_verified_at = now(),"
+            + " status = CASE WHEN status = 'PENDING' THEN 'ACTIVE' ELSE status END"
+            + " WHERE id = ?",
+        userId);
+  }
+
+  /**
+   * Activates an account the moment it is created.
+   *
+   * <p>{@link #create} inserts with {@code status = 'PENDING'}, which is correct in isolation: an
+   * account should not be usable until something has proved the registrant owns the contact point.
+   * Nothing ever did that proof, though. There is no email-verification endpoint and no mail
+   * transport wired into this build, and {@link #markEmailVerified} is reachable only from social
+   * login — so a self-service account created through {@code POST /v1/auth/register} stayed {@code
+   * PENDING} forever. Registration did hand back a working access token, which is why this survived
+   * as long as it did: the first session worked and every subsequent {@code /v1/auth/login}
+   * answered {@code 403 "This account is not active"}. A customer who signed up and came back the
+   * next day was told they did not exist.
+   *
+   * <p>So activation happens here, at creation, for whichever identifier was supplied. The {@code
+   * CASE} keeps the update from resurrecting a status it did not set: only {@code PENDING} is
+   * promoted, and a row that is already {@code ACTIVE} or has been {@code SUSPENDED} by an
+   * administrator is left exactly as it is.
+   *
+   * <p>The verified timestamps are recorded alongside for the same reason — an account whose email
+   * shows as unverified in an admin view while it can sign in is its own kind of confusing.
+   */
+  @Transactional
+  public void activateOnRegistration(UUID userId) {
+    jdbc.update(
+        "UPDATE users SET"
+            + " email_verified_at = CASE WHEN email IS NOT NULL THEN now() ELSE email_verified_at END,"
+            + " phone_verified_at = CASE WHEN phone IS NOT NULL THEN now() ELSE phone_verified_at END,"
             + " status = CASE WHEN status = 'PENDING' THEN 'ACTIVE' ELSE status END"
             + " WHERE id = ?",
         userId);

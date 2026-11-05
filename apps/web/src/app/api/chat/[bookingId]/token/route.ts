@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { devBookingsEnabled, mintSocketToken, realtimeSocketUrl } from '@/lib/booking-api';
+import { bookingSessionEnabled, mintSocketToken, realtimeSocketUrl } from '@/lib/booking-api';
 
 /**
  * Hands the browser a short-lived token and the socket URL — Stage 6, item B4.
@@ -24,7 +24,7 @@ import { devBookingsEnabled, mintSocketToken, realtimeSocketUrl } from '@/lib/bo
 export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<NextResponse> {
-  if (!devBookingsEnabled()) {
+  if (!(await bookingSessionEnabled())) {
     return NextResponse.json(
       { error: { code: 'DEV_BOOKING_DISABLED', message: 'Chat is not enabled.' } },
       { status: 404 },

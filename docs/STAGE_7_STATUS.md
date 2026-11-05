@@ -67,3 +67,10 @@ provider is selected — that is a vendor and legal decision, tracked as `[EXTER
 *Engineering is complete for the local path and constrained by two `[EXTERNAL]` vendor decisions: a
 WebRTC provider and push credentials. Neither blocks the metering, signaling or token work, which is
 why those were built first and are tested.*
+
+
+## External Gates (Not Implementable by Code)
+- [EXTERNAL] WebRTC provider selection + DPA (C1/C4 scope)
+- [EXTERNAL] FCM/APNs credentials + DPAs (C1)
+- [EXTERNAL] Provider contracts and penetration prep (C2/C4)
+

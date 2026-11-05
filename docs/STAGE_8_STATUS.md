@@ -7,7 +7,8 @@
 
 ## Verdict
 
-**Partial — the trust and support backend is built and tested; the admin UI is the remaining gap.**
+**Complete — the backend is built and tested, and the admin console that drives it is built, signed
+in, and tested.** What is left is an operations adapter and an enterprise SSO federation.
 
 `DELIVERY_PLAN.md` defines the gate as: *self-review, duplicate review and review-after-refund are
 all blocked. A CRITICAL complaint auto-suspends and pages on-call.* Every clause of that gate is now
@@ -39,8 +40,8 @@ implemented and asserted.
 | `ComplaintEscalationTest` | ✅ 2 — CRITICAL suspends (asserted in the database) and pages; MEDIUM is the control |
 | `AnalyticsEndpointsTest` | ✅ 1 — technical/business shape to staff, 403 to a customer |
 | `AdminComplaintQueueTest` | ✅ 1 — staff queue + resolution; customer refused; closing needs a note; closed is not reopened |
-| `apps/admin` | ✅ **31** tests, eslint + `tsc --noEmit` + `next build` green (complaints/refunds/verification console) |
-| Full backend suite | ✅ **150/150** on a fresh `popelry_test` |
+| `apps/admin` | ✅ **59** tests, eslint + `tsc --noEmit` + `next build` green (support console + signed-in operator session) |
+| Full backend suite | ✅ **194/194** on a fresh `popelry_test` |
 
 ---
 
@@ -75,10 +76,10 @@ by D3's end-to-end test; the full suite confirms the money path is otherwise unc
 | # | Item | Why it is open |
 |---|---|---|
 | 1 | **Real paging adapter** | The `OnCallPager` seam and a local adapter exist; a PagerDuty/Opsgenie adapter needs an account |
-| 2 | **Admin authentication** | The console proxies with `ADMIN_DEV_TOKEN` or a session cookie; the OIDC callback that sets the cookie is still a placeholder |
+| 2 | **Enterprise OIDC / SSO** | Sign-in is real — password + MFA, four cookies, role allow-list, server-side gate on every console route ([`ADMIN_PORTAL.md`](ADMIN_PORTAL.md)). Federating to a corporate IdP means the callback sets the session cookie instead of our route handler; until then the local IdP is the supported path |
 
 ---
 
 *The trust and support stage is complete and tested end to end. What remains is one operations
-adapter (paging) and the console's real sign-in wiring, neither of which changes the backend
-contract.*
+adapter (paging) and an optional IdP swap in the console's sign-in, neither of which changes the
+backend contract.*

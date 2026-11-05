@@ -146,8 +146,7 @@ public class CallService {
             call.startedAtServer(), endedAt, properties.getMaxBillable());
     calls.endCall(callId, endedAt);
     if (call.consultationEndedAt() == null) {
-      calls.closeConsultation(
-          call.consultationId(), endedAt, metered, endedBy(call, actor));
+      calls.closeConsultation(call.consultationId(), endedAt, metered, endedBy(call, actor));
     }
     if (clientReportedSeconds != null) {
       // Recorded for no arithmetic. Logging it makes the disregard auditable rather than invisible.
@@ -176,9 +175,10 @@ public class CallService {
   /**
    * Validates a join token against a specific call.
    *
-   * <p>Three checks, all needed: the provider accepts the signature and expiry, the token names this
-   * call, and its hash matches the one stored when the call was opened. The third is what makes a
-   * token minted for a different call useless even if the provider's signature is somehow valid.
+   * <p>Three checks, all needed: the provider accepts the signature and expiry, the token names
+   * this call, and its hash matches the one stored when the call was opened. The third is what
+   * makes a token minted for a different call useless even if the provider's signature is somehow
+   * valid.
    */
   public boolean validateToken(BookingService.Actor actor, UUID callId, String token) {
     CallRow call = calls.findCall(callId).orElseThrow(() -> notFound("No such call", callId));
@@ -228,8 +228,7 @@ public class CallService {
   private static String normaliseChannel(String channel) {
     String value = channel == null ? "VIDEO" : channel.trim().toUpperCase(java.util.Locale.ROOT);
     if (!value.equals("AUDIO") && !value.equals("VIDEO")) {
-      throw new BusinessRuleException(
-          ErrorCode.VALIDATION_ERROR, "channel must be AUDIO or VIDEO");
+      throw new BusinessRuleException(ErrorCode.VALIDATION_ERROR, "channel must be AUDIO or VIDEO");
     }
     return value;
   }
@@ -259,7 +258,11 @@ public class CallService {
           actor.countryCode());
     } catch (RuntimeException auditFailure) {
       // An audit gap is alerted on, not a reason to fail the call the user is in.
-      log.warn("audit write failed for call {} action {}: {}", callId, action, auditFailure.getMessage());
+      log.warn(
+          "audit write failed for call {} action {}: {}",
+          callId,
+          action,
+          auditFailure.getMessage());
     }
   }
 

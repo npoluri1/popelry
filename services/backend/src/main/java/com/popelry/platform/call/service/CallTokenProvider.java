@@ -39,5 +39,6 @@ public interface CallTokenProvider {
 
   record MintedToken(String token, Instant expiresAt) {}
 
-  record CallTokenClaims(UUID callId, UUID userId, String roomName, String role, Instant expiresAt) {}
+  record CallTokenClaims(
+      UUID callId, UUID userId, String roomName, String role, Instant expiresAt) {}
 }

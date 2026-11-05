@@ -45,4 +45,18 @@ class AppConfig {
     apiBaseUrl: _localDefault,
     environment: String.fromEnvironment('ENVIRONMENT', defaultValue: 'local'),
   );
+
+  /// Local development bearer token for the authenticated privacy seams.
+  ///
+  /// There is no sign-in in this app yet, so `/v1/privacy/export` and
+  /// `/v1/privacy/erase` — which act on the caller's verified identity and nothing
+  /// else — cannot be authorised without one. A developer running the backend with
+  /// its dev-token seam enabled passes one with `--dart-define=DEV_TOKEN=...`;
+  /// otherwise the privacy screen says so rather than offering a button that can
+  /// only fail.
+  static const String devToken = String.fromEnvironment('DEV_TOKEN');
+
+  /// True only when a development token is configured, the same honesty the web
+  /// app's `devAuthEnabled()` gate applies.
+  bool get hasDevAuth => devToken.trim().isNotEmpty;
 }

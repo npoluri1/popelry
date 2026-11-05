@@ -8,8 +8,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * <p>The provider is configuration, not code: {@code dev} ships here so the signaling, token and
  * metering paths are exercisable with no vendor account, and a managed provider is selected by
- * setting this value and supplying its adapter bean. Selecting a provider is a vendor decision
- * (DPA and residency, tracked as {@code [EXTERNAL]}), which is exactly why it is not hard-coded.
+ * setting this value and supplying its adapter bean. Selecting a provider is a vendor decision (DPA
+ * and residency, tracked as {@code [EXTERNAL]}), which is exactly why it is not hard-coded.
  */
 @ConfigurationProperties(prefix = "popelry.calls")
 public class CallProperties {

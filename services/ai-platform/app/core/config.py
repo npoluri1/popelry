@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     llm_provider: str = "mock"
     llm_model: str = "claude-sonnet-4-5"
     llm_api_key: str = ""
+    # Optional override for OpenAI-compatible gateways. Empty means the vendor's
+    # own endpoint. This is what makes the free tiers reachable without a new
+    # provider class: e.g. LLM_PROVIDER=openai +
+    # LLM_BASE_URL=https://openrouter.ai/api/v1 + LLM_MODEL=<model>:free.
+    llm_base_url: str = ""
     llm_max_tokens: int = 2048
     llm_timeout_seconds: float = 30.0
     llm_max_retries: int = 2

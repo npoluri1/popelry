@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import health, intake, matching
+from app.api.routes import astrology, guardrails, health, intake, matching
 
 logging.basicConfig(
     level=logging.INFO,
@@ -56,6 +56,14 @@ app.include_router(intake.router, prefix="/internal/v1", tags=["intake"])
 # data, so it keeps working when every LLM provider is down. Composing them into
 # one endpoint would make the second fail whenever the first did.
 app.include_router(matching.router, prefix="/internal/v1", tags=["matching"])
+# Astrology (horoscope, kundli, match, report) is deterministic arithmetic, so it
+# lives under the same internal prefix as intake — clients reach it through the
+# backend or the web server, never directly — and it keeps working with every
+# LLM provider down.
+app.include_router(astrology.router, prefix="/internal/v1/astrology", tags=["astrology"])
+# Guardrail coverage counts (G5). Internal like intake: the counts name kinds,
+# never values, so the endpoint cannot leak what it is measuring.
+app.include_router(guardrails.router, prefix="/internal/v1", tags=["guardrails"])
 
 
 @app.exception_handler(Exception)

@@ -4,7 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { ChatConversation } from '@/components/chat-conversation';
 import { asLocale, type Locale } from '@/i18n/routing';
-import { devBookingsEnabled, listMessages, realtimeSocketUrl } from '@/lib/booking-api';
+import { bookingSessionEnabled, listMessages, realtimeSocketUrl } from '@/lib/booking-api';
 import type { ChatMessage } from '@/lib/chat';
 
 /**
@@ -42,7 +42,7 @@ export default async function ChatPage({
   const { locale, bookingId } = await params;
   setRequestLocale(locale);
 
-  const enabled = devBookingsEnabled();
+  const enabled = await bookingSessionEnabled();
   let messages: ChatMessage[] = [];
   let failed = false;
   if (enabled) {

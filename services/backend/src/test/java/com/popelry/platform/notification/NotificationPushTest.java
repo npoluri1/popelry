@@ -22,10 +22,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Stage 7, item C1 — the enqueue → dispatch → status path, with a fake sender.
  *
  * <p>{@code PushDispatcherTest} proves the fan-out rule in isolation. This proves the loop around
- * it: a token registered over HTTP, a push recorded before it is sent, and the notification's status
- * advanced to match what the sender actually did. The recording sender is the seam a real FCM or
- * APNs adapter slots into; substituting it here is what makes the delivery assertion possible
- * without a provider account.
+ * it: a token registered over HTTP, a push recorded before it is sent, and the notification's
+ * status advanced to match what the sender actually did. The recording sender is the seam a real
+ * FCM or APNs adapter slots into; substituting it here is what makes the delivery assertion
+ * possible without a provider account.
  */
 class NotificationPushTest extends ApiTestSupport {
 

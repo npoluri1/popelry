@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { AuthProvider } from '@/components/auth/auth-provider';
 import { ShortlistShell } from '@/components/shortlist-shell';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -83,6 +84,10 @@ export default async function LocaleLayout({
             config. Passing them explicitly here would mean loading every
             locale's catalogue twice. */}
         <NextIntlClientProvider locale={locale}>
+          {/* One session owner for the whole locale tree. Mounted at the layout
+              so the header's account island, the login form and the wallet page
+              all read the same state instead of each calling `me` separately. */}
+          <AuthProvider>
           {/* One shortlist owner for the whole locale, wrapping everything that
               can read or change it. Mounted here rather than inside a page because
               the header's count and a card's toggle have to see the same list —
@@ -98,6 +103,7 @@ export default async function LocaleLayout({
             <SiteFooter locale={locale} />
             <TabBar locale={locale} />
           </ShortlistShell>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
+import { asLocale } from '@/i18n/routing';
+
 import { SparkleIcon } from './icons';
 
 /**
@@ -46,11 +48,30 @@ export async function SiteFooter({ locale }: { locale: string }) {
             <Link className="site-footer__link" href={`/${locale}#how`}>
               {t('howItWorks')}
             </Link>
+            <Link className="site-footer__link" href={`/${asLocale(locale)}/pricing`}>
+              {t('pricing')}
+            </Link>
             <Link className="site-footer__link" href={`/${locale}#categories`}>
               {t('categories')}
             </Link>
             <Link className="site-footer__link" href={`/${locale}#experts`}>
               {t('experts')}
+            </Link>
+            <Link className="site-footer__link" href={`/${locale}/signup/expert`}>
+              {t('becomeExpert')}
+            </Link>
+          </nav>
+
+          {/* Country landing pages (F3). Each has its own copy and metadata —
+              they are pages, not anchors, and they are linked from here so a
+              crawler reaches them without a sitemap-only dependency. */}
+          <nav aria-label={t('marketsHeading')}>
+            <h2 className="site-footer__heading">{t('marketsHeading')}</h2>
+            <Link className="site-footer__link" href={`/${asLocale(locale)}/markets/india`}>
+              {t('india')}
+            </Link>
+            <Link className="site-footer__link" href={`/${asLocale(locale)}/markets/singapore`}>
+              {t('singapore')}
             </Link>
           </nav>
 
@@ -67,7 +88,13 @@ export async function SiteFooter({ locale }: { locale: string }) {
           <div>
             <h2 className="site-footer__heading">{t('legal')}</h2>
             <span className="site-footer__link">{tLegal('terms')}</span>
-            <span className="site-footer__link">{tLegal('privacy')}</span>
+            {/* The privacy notice and the data-subject-rights page (Stage 9) is a
+                real page at /privacy, so it is a real link. The rest stay text:
+                a legal link that 404s is a compliance problem, which is exactly
+                why only the one page that exists is linked. */}
+            <Link className="site-footer__link" href={`/${locale}/privacy`}>
+              {tLegal('privacy')}
+            </Link>
             <span className="site-footer__link">{tLegal('refundPolicy')}</span>
             <span className="site-footer__link">{tLegal('aiDisclosure')}</span>
           </div>

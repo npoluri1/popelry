@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import {
   BookingApiError,
-  devBookingsEnabled,
+  bookingSessionEnabled,
   listMessages,
   sendChatMessage,
 } from '@/lib/booking-api';
@@ -46,7 +46,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ bookingId: string }> },
 ): Promise<NextResponse> {
-  if (!devBookingsEnabled()) return disabled();
+  if (!(await bookingSessionEnabled())) return disabled();
   const { bookingId } = await params;
   if (typeof bookingId !== 'string' || bookingId.length === 0) {
     return NextResponse.json(
@@ -65,7 +65,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ bookingId: string }> },
 ): Promise<NextResponse> {
-  if (!devBookingsEnabled()) return disabled();
+  if (!(await bookingSessionEnabled())) return disabled();
   const { bookingId } = await params;
 
   let body: unknown;

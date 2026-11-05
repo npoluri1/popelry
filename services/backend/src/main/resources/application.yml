@@ -139,6 +139,13 @@ springdoc:
 # Application settings. Anything environment-specific is configuration, not code —
 # adding a country means a row, not a deploy.
 popelry:
+  demo:
+    # The V7/V15 demo supply claims a two-hour presence window at migration time and
+    # it expires by design; nothing re-claims it, so a stack older than two hours
+    # answers available_now=true with an empty list and every client falls back to
+    # its bundled seed. When true, a timer re-asserts the demo experts' window. Off
+    # by default — production presence is claimed by real experts, never by a timer.
+    presence-refresh: ${POPELRY_DEMO_PRESENCE_REFRESH:false}
   auth:
     issuer: ${JWT_ISSUER:https://api.popelry.com}
     audience: ${JWT_AUDIENCE:popelry-api}
@@ -224,6 +231,33 @@ popelry:
     # Free-tier abuse is the most attractive attack surface: it is free to the
     # attacker and billable to us.
     booking-per-hour: 10
+  retention:
+    # COMPLIANCE_MATRIX.md §4. The periods themselves live in RetentionDataset, not here, so a
+    # deployment that configures none of them still enforces the documented policy.
+    enabled: ${RETENTION_ENABLED:true}
+    # Dry run by default everywhere, including deployed environments. Deleting has to be a
+    # deliberate act; a retention job that deletes on day one because nobody read the paragraph
+    # about dry runs is not a control.
+    dry-run: ${RETENTION_DRY_RUN:true}
+    batch-size: ${RETENTION_BATCH_SIZE:500}
+    max-rows-per-run: ${RETENTION_MAX_ROWS_PER_RUN:20000}
+    # 03:15 UTC, deliberately off the hour.
+    cron: ${RETENTION_CRON:0 15 3 * * *}
+    # Per-dataset overrides in days, e.g. {messages: 540}. Only lengthening is permitted.
+    period-days: {}
+    # Disputed content outranks the retention clock. Not configurable off.
+    preserve-disputed-content: true
+  privacy:
+    dsar:
+      # COMPLIANCE_MATRIX.md §3 gives no deadline; 30 days is the longest commonly cited
+      # statutory response window across the regimes in §3, so it is the safe default.
+      due-after-days: ${DSAR_DUE_AFTER_DAYS:30}
+      # Where an export is written. A real deployment points this at a private bucket with an
+      # expiry policy; the local default is LocalStack's, reachable only by presigned URL.
+      export-bucket: ${DSAR_EXPORT_BUCKET:popelry-dev-uploads}
+      # How long a generated export stays fetchable before it is swept. Short on purpose: an
+      # export is a complete copy of one person's data sitting in one place.
+      export-ttl-hours: ${DSAR_EXPORT_TTL_HOURS:72}
 
 logging:
   level:
@@ -254,6 +288,8 @@ popelry:
   cors:
     allowed-origins:
       - http://localhost:3000
+      - http://localhost:3002
+      - http://localhost:3003
       - http://localhost:8081
       - http://localhost:8082
   attachments:

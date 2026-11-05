@@ -1,0 +1,34 @@
+{
+  "sessions" : [ {
+    "id" : "d5dd17f3-3387-46ab-9a97-9468e32924ef",
+    "title" : "hi",
+    "createdAt" : 1790863065095,
+    "backendSessionId" : "fb29bfab-d2d2-45fa-a749-207ec16b4801",
+    "messages" : [ "You: hi", "Agent: Error: API key not configured." ],
+    "uiMessages" : [ {
+      "id" : "e3bb21bc-ad70-471d-94be-b8cf1688437a",
+      "role" : "user",
+      "messageID" : null,
+      "text" : "hi",
+      "thought" : "",
+      "timestamp" : 1790863084870,
+      "toolActivities" : [ ],
+      "sessionChanges" : [ ],
+      "undoneSessionChangeKeys" : [ ],
+      "showSessionChangeSummary" : false
+    }, {
+      "id" : "00dbc85b-b98a-40d3-88cf-e5258a6f1f37",
+      "role" : "assistant",
+      "messageID" : "msg_0",
+      "text" : "Error: API key not configured.",
+      "thought" : "",
+      "timestamp" : 1790863085545,
+      "toolActivities" : [ ],
+      "sessionChanges" : [ ],
+      "undoneSessionChangeKeys" : [ ],
+      "showSessionChangeSummary" : false
+    } ]
+  } ],
+  "currentSessionId" : "d5dd17f3-3387-46ab-9a97-9468e32924ef",
+  "lines" : [ ]
+}

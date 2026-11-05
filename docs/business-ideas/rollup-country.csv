@@ -1,0 +1,197 @@
+Country,Region,Region (docx index),Income tier (docx),Currency,Languages,Lead channel,Rows,AI,Hybrid,Call,High,Medium,Low
+Afghanistan,South Asia,South Asia,Low income,AFN,"Dari, Pashto",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Albania,Europe,Europe,Upper-middle income,ALL,Albanian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Algeria,Africa,Africa,Upper-middle income,DZD,"Arabic, French, Tamazight",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Andorra,Europe,Europe,High income,EUR,Catalan,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Angola,Africa,Africa,Lower-middle income,AOA,Portuguese,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Antigua and Barbuda,Caribbean,Caribbean,High income,XCD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Argentina,South America,South America,Upper-middle income,ARS,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Armenia,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,AMD,Armenian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Australia,Oceania,Oceania,High income,AUD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Austria,Europe,Europe,High income,EUR,German,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Azerbaijan,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,AZN,Azerbaijani,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Bahamas,Caribbean,Caribbean,High income,BSD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Bahrain,West Asia & Caucasus,West Asia & Caucasus,High income,BHD,Arabic,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Bangladesh,South Asia,South Asia,Lower-middle income,BDT,Bengali,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Barbados,Caribbean,Caribbean,High income,BBD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Belarus,Europe,Europe,Upper-middle income,BYN,"Belarusian, Russian",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Belgium,Europe,Europe,High income,EUR,"Dutch, French, German",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Belize,Central America,Central America,Upper-middle income,BZD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Benin,Africa,Africa,Lower-middle income,XOF,French,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Bhutan,South Asia,South Asia,Lower-middle income,BTN,Dzongkha,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Bolivia,South America,South America,Lower-middle income,BOB,"Spanish, Quechua, Aymara",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Bosnia and Herzegovina,Europe,Europe,Upper-middle income,BAM,"Bosnian, Serbian, Croatian",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Botswana,Africa,Africa,Upper-middle income,BWP,"English, Setswana",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Brazil,South America,South America,Upper-middle income,BRL,Portuguese,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Brunei,Southeast Asia,Southeast Asia,High income,BND,Malay,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Bulgaria,Europe,Europe,High income,EUR,Bulgarian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Burkina Faso,Africa,Africa,Low income,XOF,French,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Burundi,Africa,Africa,Low income,BIF,"Kirundi, French",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Cabo Verde,Africa,Africa,Lower-middle income,CVE,Portuguese,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Cambodia,Southeast Asia,Southeast Asia,Lower-middle income,KHR,Khmer,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Cameroon,Africa,Africa,Lower-middle income,XAF,"French, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Canada,North America,North America,High income,CAD,"English, French",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Central African Republic,Africa,Africa,Low income,XAF,"French, Sango",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Chad,Africa,Africa,Low income,XAF,"French, Arabic",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Chile,South America,South America,High income,CLP,Spanish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+China,East Asia,East Asia,Upper-middle income,CNY,Mandarin,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Colombia,South America,South America,Upper-middle income,COP,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Comoros,Africa,Africa,Lower-middle income,KMF,"Comorian, French",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Costa Rica,Central America,Central America,Upper-middle income,CRC,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Croatia,Europe,Europe,High income,EUR,Croatian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Cuba,Caribbean,Caribbean,Upper-middle income,CUP,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Cyprus,West Asia & Caucasus,West Asia & Caucasus,High income,EUR,"Greek, Turkish",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Czechia,Europe,Europe,High income,CZK,Czech,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Côte d'Ivoire,Africa,Africa,Lower-middle income,XOF,French,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Democratic Republic of the Congo,Africa,Africa,Low income,CDF,"French, Swahili, Lingala",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Denmark,Europe,Europe,High income,DKK,Danish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Djibouti,Africa,Africa,Lower-middle income,DJF,"French, Arabic",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Dominica,Caribbean,Caribbean,Upper-middle income,XCD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Dominican Republic,Caribbean,Caribbean,Upper-middle income,DOP,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Ecuador,South America,South America,Upper-middle income,USD,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Egypt,Africa,Africa,Lower-middle income,EGP,Arabic,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+El Salvador,Central America,Central America,Lower-middle income,USD,Spanish,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Equatorial Guinea,Africa,Africa,Upper-middle income,XAF,"Spanish, French",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Eritrea,Africa,Africa,Low income,ERN,Tigrinya,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Estonia,Europe,Europe,High income,EUR,Estonian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Eswatini,Africa,Africa,Lower-middle income,SZL,"siSwati, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Ethiopia,Africa,Africa,Low income,ETB,Amharic,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Fiji,Oceania,Oceania,Upper-middle income,FJD,"English, Fijian, Hindi",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Finland,Europe,Europe,High income,EUR,"Finnish, Swedish",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+France,Europe,Europe,High income,EUR,French,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Gabon,Africa,Africa,Upper-middle income,XAF,French,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Gambia,Africa,Africa,Low income,GMD,English,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Georgia,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,GEL,Georgian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Germany,Europe,Europe,High income,EUR,German,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Ghana,Africa,Africa,Lower-middle income,GHS,English,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Greece,Europe,Europe,High income,EUR,Greek,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Grenada,Caribbean,Caribbean,Upper-middle income,XCD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Guatemala,Central America,Central America,Upper-middle income,GTQ,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Guinea,Africa,Africa,Lower-middle income,GNF,French,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Guinea-Bissau,Africa,Africa,Low income,XOF,Portuguese,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Guyana,South America,South America,High income,GYD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Haiti,Caribbean,Caribbean,Low income,HTG,"Haitian Creole, French",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Honduras,Central America,Central America,Lower-middle income,HNL,Spanish,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Hungary,Europe,Europe,High income,HUF,Hungarian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Iceland,Europe,Europe,High income,ISK,Icelandic,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+India,South Asia,South Asia,Lower-middle income,INR,"Hindi, English and regional languages",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Indonesia,Southeast Asia,Southeast Asia,Upper-middle income,IDR,Indonesian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Iran,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,IRR,Persian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Iraq,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,IQD,"Arabic, Kurdish",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Ireland,Europe,Europe,High income,EUR,"English, Irish",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Israel,West Asia & Caucasus,West Asia & Caucasus,High income,ILS,"Hebrew, Arabic",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Italy,Europe,Europe,High income,EUR,Italian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Jamaica,Caribbean,Caribbean,Upper-middle income,JMD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Japan,East Asia,East Asia,High income,JPY,Japanese,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Jordan,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,JOD,Arabic,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Kazakhstan,Central Asia,Central Asia,Upper-middle income,KZT,"Kazakh, Russian",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Kenya,Africa,Africa,Lower-middle income,KES,"Swahili, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Kiribati,Oceania,Oceania,Lower-middle income,AUD,English,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Kuwait,West Asia & Caucasus,West Asia & Caucasus,High income,KWD,Arabic,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Kyrgyzstan,Central Asia,Central Asia,Lower-middle income,KGS,"Kyrgyz, Russian",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Laos,Southeast Asia,Southeast Asia,Lower-middle income,LAK,Lao,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Latvia,Europe,Europe,High income,EUR,Latvian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Lebanon,West Asia & Caucasus,West Asia & Caucasus,Lower-middle income,LBP,Arabic,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Lesotho,Africa,Africa,Lower-middle income,LSL,"Sesotho, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Liberia,Africa,Africa,Low income,LRD,English,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Libya,Africa,Africa,Upper-middle income,LYD,Arabic,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Liechtenstein,Europe,Europe,High income,CHF,German,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Lithuania,Europe,Europe,High income,EUR,Lithuanian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Luxembourg,Europe,Europe,High income,EUR,"Luxembourgish, French, German",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Madagascar,Africa,Africa,Low income,MGA,"Malagasy, French",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Malawi,Africa,Africa,Low income,MWK,"English, Chichewa",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Malaysia,Southeast Asia,Southeast Asia,Upper-middle income,MYR,Malay,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Maldives,South Asia,South Asia,Upper-middle income,MVR,Dhivehi,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Mali,Africa,Africa,Low income,XOF,French,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Malta,Europe,Europe,High income,EUR,"Maltese, English",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Marshall Islands,Oceania,Oceania,Upper-middle income,USD,"Marshallese, English",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Mauritania,Africa,Africa,Lower-middle income,MRU,Arabic,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Mauritius,Africa,Africa,Upper-middle income,MUR,"English, French",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Mexico,North America,North America,Upper-middle income,MXN,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Micronesia,Oceania,Oceania,Lower-middle income,USD,English,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Moldova,Europe,Europe,Upper-middle income,MDL,Romanian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Monaco,Europe,Europe,High income,EUR,French,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Mongolia,East Asia,East Asia,Lower-middle income,MNT,Mongolian,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Montenegro,Europe,Europe,Upper-middle income,EUR,Montenegrin,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Morocco,Africa,Africa,Lower-middle income,MAD,"Arabic, Tamazight, French",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Mozambique,Africa,Africa,Low income,MZN,Portuguese,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Myanmar,Southeast Asia,Southeast Asia,Lower-middle income,MMK,Burmese,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Namibia,Africa,Africa,Upper-middle income,NAD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Nauru,Oceania,Oceania,High income,AUD,"Nauruan, English",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Nepal,South Asia,South Asia,Lower-middle income,NPR,Nepali,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Netherlands,Europe,Europe,High income,EUR,Dutch,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+New Zealand,Oceania,Oceania,High income,NZD,"English, Maori",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Nicaragua,Central America,Central America,Lower-middle income,NIO,Spanish,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Niger,Africa,Africa,Low income,XOF,"French, Hausa",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Nigeria,Africa,Africa,Lower-middle income,NGN,"English, Hausa, Yoruba, Igbo",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+North Korea,East Asia,East Asia,Low income,KPW,Korean,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+North Macedonia,Europe,Europe,Upper-middle income,MKD,"Macedonian, Albanian",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Norway,Europe,Europe,High income,NOK,Norwegian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Oman,West Asia & Caucasus,West Asia & Caucasus,High income,OMR,Arabic,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Pakistan,South Asia,South Asia,Lower-middle income,PKR,Urdu,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Palau,Oceania,Oceania,High income,USD,"Palauan, English",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Panama,Central America,Central America,High income,PAB,Spanish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Papua New Guinea,Oceania,Oceania,Lower-middle income,PGK,"Tok Pisin, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Paraguay,South America,South America,Upper-middle income,PYG,"Spanish, Guarani",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Peru,South America,South America,Upper-middle income,PEN,"Spanish, Quechua",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Philippines,Southeast Asia,Southeast Asia,Lower-middle income,PHP,"Filipino, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Poland,Europe,Europe,High income,PLN,Polish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Portugal,Europe,Europe,High income,EUR,Portuguese,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Qatar,West Asia & Caucasus,West Asia & Caucasus,High income,QAR,Arabic,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Republic of the Congo,Africa,Africa,Lower-middle income,XAF,French,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Romania,Europe,Europe,High income,RON,Romanian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Russia,Europe,Europe,High income,RUB,Russian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Rwanda,Africa,Africa,Low income,RWF,Kinyarwanda,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Saint Kitts and Nevis,Caribbean,Caribbean,High income,XCD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Saint Lucia,Caribbean,Caribbean,Upper-middle income,XCD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Saint Vincent and the Grenadines,Caribbean,Caribbean,Upper-middle income,XCD,English,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Samoa,Oceania,Oceania,Lower-middle income,WST,"Samoan, English",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+San Marino,Europe,Europe,High income,EUR,Italian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Saudi Arabia,West Asia & Caucasus,West Asia & Caucasus,High income,SAR,Arabic,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Senegal,Africa,Africa,Lower-middle income,XOF,"French, Wolof",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Serbia,Europe,Europe,Upper-middle income,RSD,Serbian,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Seychelles,Africa,Africa,High income,SCR,"Seychellois Creole, English",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Sierra Leone,Africa,Africa,Low income,SLE,English,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Singapore,Southeast Asia,Southeast Asia,High income,SGD,"English, Mandarin, Malay, Tamil",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Slovakia,Europe,Europe,High income,EUR,Slovak,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Slovenia,Europe,Europe,High income,EUR,Slovenian,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Solomon Islands,Oceania,Oceania,Lower-middle income,SBD,English,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Somalia,Africa,Africa,Low income,SOS,Somali,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+South Africa,Africa,Africa,Upper-middle income,ZAR,"English, Zulu, Afrikaans",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+South Korea,East Asia,East Asia,High income,KRW,Korean,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+South Sudan,Africa,Africa,Low income,SSP,English,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Spain,Europe,Europe,High income,EUR,Spanish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Sri Lanka,South Asia,South Asia,Lower-middle income,LKR,"Sinhala, Tamil",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+State of Palestine,West Asia & Caucasus,West Asia & Caucasus,Lower-middle income,ILS,Arabic,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Sudan,Africa,Africa,Low income,SDG,Arabic,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Suriname,South America,South America,Upper-middle income,SRD,Dutch,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Sweden,Europe,Europe,High income,SEK,Swedish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Switzerland,Europe,Europe,High income,CHF,"German, French, Italian",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Syria,West Asia & Caucasus,West Asia & Caucasus,Low income,SYP,Arabic,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+São Tomé and Príncipe,Africa,Africa,Lower-middle income,STN,Portuguese,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Taiwan,East Asia,East Asia,High income,TWD,Mandarin,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Tajikistan,Central Asia,Central Asia,Lower-middle income,TJS,Tajik,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Tanzania,Africa,Africa,Lower-middle income,TZS,Swahili,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Thailand,Southeast Asia,Southeast Asia,Upper-middle income,THB,Thai,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Timor-Leste,Southeast Asia,Southeast Asia,Lower-middle income,USD,"Tetum, Portuguese",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Togo,Africa,Africa,Low income,XOF,French,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Tonga,Oceania,Oceania,Upper-middle income,TOP,"Tongan, English",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Trinidad and Tobago,Caribbean,Caribbean,High income,TTD,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Tunisia,Africa,Africa,Lower-middle income,TND,"Arabic, French",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Turkey,West Asia & Caucasus,West Asia & Caucasus,Upper-middle income,TRY,Turkish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Turkmenistan,Central Asia,Central Asia,Upper-middle income,TMT,Turkmen,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Tuvalu,Oceania,Oceania,Upper-middle income,AUD,"Tuvaluan, English",Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Uganda,Africa,Africa,Low income,UGX,"English, Swahili",WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Ukraine,Europe,Europe,Lower-middle income,UAH,Ukrainian,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+United Arab Emirates,West Asia & Caucasus,West Asia & Caucasus,High income,AED,"Arabic, English",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+United Kingdom,Europe,Europe,High income,GBP,English,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+United States,North America,North America,High income,USD,"English, Spanish",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,666,434,0
+Uruguay,South America,South America,High income,UYU,Spanish,Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Uzbekistan,Central Asia,Central Asia,Lower-middle income,UZS,Uzbek,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Vanuatu,Oceania,Oceania,Lower-middle income,VUV,"Bislama, English, French",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Vatican City (Holy See),Europe,Europe,High income,EUR,"Italian, Latin",Native app + voice assistant; WhatsApp/iMessage-style chat,1100,504,566,30,665,435,0
+Venezuela,South America,South America,Upper-middle income,VES,Spanish,Native app + WhatsApp/Telegram chat; voice for older users,1100,504,566,30,1037,63,0
+Vietnam,Southeast Asia,Southeast Asia,Lower-middle income,VND,Vietnamese,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Yemen,West Asia & Caucasus,West Asia & Caucasus,Low income,YER,Arabic,WhatsApp/SMS/USSD + voice calls; offline-first Android-lite app; community agents,1100,504,566,30,1004,96,0
+Zambia,Africa,Africa,Lower-middle income,ZMW,English,Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0
+Zimbabwe,Africa,Africa,Lower-middle income,ZWG,"English, Shona",Android-lite app + WhatsApp; voice and IVR for low-literacy users,1100,504,566,30,1052,48,0

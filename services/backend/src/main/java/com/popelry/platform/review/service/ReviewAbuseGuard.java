@@ -23,7 +23,9 @@ public final class ReviewAbuseGuard {
 
   private ReviewAbuseGuard() {}
 
-  /** @param reviewsInWindow reviews this customer already left for this expert in the last day */
+  /**
+   * @param reviewsInWindow reviews this customer already left for this expert in the last day
+   */
   public static boolean isRepeatedBySameReviewer(int reviewsInWindow) {
     return reviewsInWindow >= REPEAT_REVIEW_THRESHOLD;
   }

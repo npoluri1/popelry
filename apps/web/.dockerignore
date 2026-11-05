@@ -1,0 +1,9 @@
+# Build context hygiene. Everything here either duplicates work the image does
+# itself or would poison it: a host `node_modules` copied over the one `npm ci`
+# just built is the classic "works on my machine, crashes in the container".
+node_modules
+.next
+tsconfig.tsbuildinfo
+npm-debug.log*
+Dockerfile
+.dockerignore

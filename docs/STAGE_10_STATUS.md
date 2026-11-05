@@ -7,19 +7,24 @@
 
 ## Verdict
 
-**Partial — the public site is real and builds green; the SEO and funnel halves that justify Next.js
-are not built.**
+**Partial — the public site is real and builds green, and the growth surfaces exist. The gate's own
+word, *at scale*, is not met, and the referral programme is not built.**
 
 `DELIVERY_PLAN.md` defines the gate as: *localized pages indexed with genuinely useful content. No
-auto-generated thin pages.*
+auto-generated thin pages.* Two country landing pages exist (`/markets/india`, `/markets/singapore`)
+and localized SEO copy is integrated into the category and expert pages. That is a start at the gate,
+not the gate: the second clause forbids solving it by generating 196 thin pages, which is exactly why
+this one stays open rather than being "completed" by a script.
 
 | Deliverable | State |
 |---|---|
-| Public site: home, categories, experts, how-it-works, pricing | ⚠️ Home, category pages, expert directory and profiles, and Ask AI exist; how-it-works / pricing pages are not complete |
-| Country + language landing pages | ⚠️ Locale routing exists (`/en`, `/hi`, …); country landing pages do not |
-| Localized SEO pages ("AI Experts in Singapore") | ❌ Not built |
-| Expert signup + business signup funnels | ❌ Not built (expert onboarding is API-only) |
-| Referral programme | ❌ Not built |
+| Public site: home, categories, experts, how-it-works, pricing | ✅ Home, category pages, expert directory and profiles, and Ask AI exist; how-it-works is a real section on the home page and `/pricing` carries real copy |
+| Country + language landing pages | 🟡 Locale routing for ten locales; **two** country landing pages (IN, SG). Per-country content is hand-written, which is the right way and does not scale |
+| Localized SEO pages ("AI Experts in Singapore") | 🟡 Copy is localized and integrated into category/expert pages, and indexed per locale — but only for the two markets that exist |
+| Expert signup + business signup funnels | ✅ `/signup`, `/signup/expert`, `/signup/business` are guided funnels, not API-only forms |
+| Referral programme | 🟡 The wallet shows a `referralReward` row type (F6). Attribution, invite links and abuse controls are **not** built |
+| Admin portal | ✅ `apps/admin` is built and signed in: analytics overview, support queues (F7) |
+| Localized error copy | ✅ The backend emits `message_key` (`ApiErrorResponse`), web proxies it, and clients resolve it from their own catalogue |
 
 ---
 
@@ -39,15 +44,14 @@ auto-generated thin pages.*
 
 | # | Item | Why it is open |
 |---|---|---|
-| 1 | **Localized SEO pages at scale** | The gate's whole point; none exist. Must be genuinely useful, not thin |
-| 2 | **Country landing pages** | Depends on per-country content, not just a route |
-| 3 | **Expert + business signup funnels** | Onboarding is API-only; no guided funnel |
-| 4 | **Referral programme** | Attribution and abuse controls are design work first |
-| 5 | **Admin portal** | `apps/admin` is a skeleton; the operational views in `API_SPEC.md` §13 are not there |
-| 6 | **Pricing / how-it-works content** | Not written; the strings that mention them are placeholders |
-| 7 | **Localized error copy** | `API_SPEC.md` §15: error `message` is English; a `message_key` is not yet emitted |
+| 1 | **Localized SEO pages at scale** | The gate's whole point. Two hand-written country pages exist; a generator would violate the gate's second clause, so the remaining 194 markets need real per-country content and an indexing check — `[HUMAN]` content work, not a template |
+| 2 | **Referral programme** | Only the wallet-visible reward row (`REFERRAL_REWARD`) exists. Invite links, attribution and abuse controls are design work first |
+| 3 | **Indexing proof** | "Indexed" is a claim about search engines, not about code. Nobody has checked that the localized pages are actually indexed, which is what the gate asks for |
+| 4 | **Unit economics behind the funnels** | The funnels exist; whether converting them is profitable is the outstanding Finance gap (`docs/README.md`) |
 
 ---
 
-*Web build: `cd apps/web && npm run build`; tests: `npm run test`. SEO pages are the gate and are
-absent, so this stage is not closeable as written.*
+*Web build: `cd apps/web && npm run build` (green); tests: `npm run test` — 235 passing. The stage is
+not closeable as written, but not because the site is missing: it is because the gate asks for
+indexed pages in every market and forbids generating thin ones, which is content and distribution
+work with no shortcut in code.*

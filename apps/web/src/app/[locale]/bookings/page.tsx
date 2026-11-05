@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookingsList } from '@/components/bookings-list';
 import { asLocale, type Locale } from '@/i18n/routing';
 import type { Booking } from '@/lib/booking';
-import { devBookingsEnabled, listMyBookings } from '@/lib/booking-api';
+import { bookingSessionEnabled, listMyBookings } from '@/lib/booking-api';
 
 /**
  * The customer's bookings (Stages 4 and 5).
@@ -44,7 +44,9 @@ export default async function BookingsPage({
   setRequestLocale(locale);
 
   const t = await getTranslations('bookings');
-  const enabled = devBookingsEnabled();
+  // A real session counts here too: a signed-in customer who is told booking is
+  // "switched off" is being lied to about the one thing they signed in to do.
+  const enabled = await bookingSessionEnabled();
 
   // A failed read is shown, not swallowed. An empty list and an unreachable
   // backend look identical to a customer, and one of them is a reason to retry.

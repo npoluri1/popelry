@@ -142,6 +142,7 @@ export default async function ExpertsPage({
                 expert={expert}
                 market={DEMO_MARKET}
                 tone={AVATAR_TONES[index % AVATAR_TONES.length] ?? 'a'}
+                locale={locale}
               />
             ))}
           </div>

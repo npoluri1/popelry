@@ -4,7 +4,10 @@ import com.popelry.platform.auth.AuthProperties;
 import com.popelry.platform.auth.repository.UserRepository;
 import com.popelry.platform.common.error.BusinessRuleException;
 import com.popelry.platform.common.error.ErrorCode;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -13,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Account creation.
  *
- * <p>Onboarding stays minimal on purpose (FSD §6.5): country, language, city, and a credential.
- * Every extra required field is a measurable drop in completion, and everything else can be asked
- * for later.
+ * <p>The required set stays minimal on purpose (FSD §6.5): country, language, city, and a
+ * credential. Every extra <em>required</em> field is a measurable drop in completion. The optional
+ * bio and interest tags ride along at signup because the profile screens are not built yet — they
+ * are stored permanently now, so the value the user typed is not thrown away, but nothing here
+ * makes them mandatory.
  */
 @Service
 public class RegistrationService {
@@ -71,6 +76,13 @@ public class RegistrationService {
           ErrorCode.VALIDATION_ERROR, "The selected city is not in this country");
     }
 
+    List<String> interests = sanitizeInterests(command.interests());
+    if (command.bio() != null && command.bio().length() > MAX_BIO_LENGTH) {
+      throw new BusinessRuleException(
+          ErrorCode.VALIDATION_ERROR,
+          "Bio must be at most " + MAX_BIO_LENGTH + " characters");
+    }
+
     if (command.email() != null && users.emailTaken(command.countryCode(), command.email())) {
       throw new BusinessRuleException(
           ErrorCode.DUPLICATE_REQUEST, "That email address is already registered");
@@ -89,9 +101,16 @@ public class RegistrationService {
             command.phone(),
             passwordHash,
             language,
-            command.preferredCityId());
+            command.preferredCityId(),
+            command.bio(),
+            interests);
 
     users.assignRole(userId, DEFAULT_CUSTOMER_ROLE, command.countryCode());
+
+    // Create inserts PENDING; without this the account can never pass the active check on a later
+    // login, because no verification endpoint exists to move it to ACTIVE. See
+    // activateOnRegistration.
+    users.activateOnRegistration(userId);
 
     UserRepository.Account account =
         users
@@ -126,11 +145,54 @@ public class RegistrationService {
     return passwordEncoder.encode(password);
   }
 
+  /** Bio is display text, not identity: long enough to say something, short enough to render. */
+  static final int MAX_BIO_LENGTH = 500;
+
+  private static final int MAX_INTEREST_TAGS = 20;
+  private static final int MAX_INTEREST_TAG_LENGTH = 40;
+
+  /**
+   * Trims, de-duplicates and caps the interest tags.
+   *
+   * <p>A free-text array from the client is exactly the shape that quietly becomes an abuse vector
+   * — a thousand tags of forty kilobytes each is a stored denial-of-service — so the cap is applied
+   * here rather than trusted to the UI. Deduplication is case-insensitive: "Cycling" and
+   * "cycling" are one interest to the person who typed them, and a tag list carrying both is
+   * noise. The first-seen casing wins; order is preserved because the client sends the tags in
+   * display order.
+   */
+  private static List<String> sanitizeInterests(List<String> raw) {
+    if (raw == null || raw.isEmpty()) {
+      return List.of();
+    }
+    Set<String> cleaned = new LinkedHashSet<>();
+    Set<String> seen = new java.util.HashSet<>();
+    for (String tag : raw) {
+      if (tag == null) {
+        continue;
+      }
+      String trimmed = tag.trim();
+      if (trimmed.isEmpty() || trimmed.length() > MAX_INTEREST_TAG_LENGTH) {
+        continue;
+      }
+      if (!seen.add(trimmed.toLowerCase(java.util.Locale.ROOT))) {
+        continue;
+      }
+      cleaned.add(trimmed);
+      if (cleaned.size() >= MAX_INTEREST_TAGS) {
+        break;
+      }
+    }
+    return List.copyOf(cleaned);
+  }
+
   public record RegistrationCommand(
       String countryCode,
       String email,
       String phone,
       String password,
       String preferredLanguage,
-      UUID preferredCityId) {}
+      UUID preferredCityId,
+      String bio,
+      List<String> interests) {}
 }

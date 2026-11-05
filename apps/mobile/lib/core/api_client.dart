@@ -233,4 +233,17 @@ class ApiClient {
     await _secureStorage.delete(key: _accessTokenKey);
     await _secureStorage.delete(key: _refreshTokenKey);
   }
+
+  /// Seeds a local development token into secure storage.
+  ///
+  /// This exists for the config-gated dev auth seam only: the app has no sign-in
+  /// yet, and the authenticated privacy endpoints cannot be exercised without a
+  /// token. It is called only when `AppConfig.hasDevAuth` is true, which is false
+  /// in every build that did not explicitly pass one. Once real sign-in lands,
+  /// this method is deleted and the token arrives through the refresh flow.
+  Future<void> seedDevelopmentToken(String token) async {
+    final trimmed = token.trim();
+    if (trimmed.isEmpty) return;
+    await _secureStorage.write(key: _accessTokenKey, value: trimmed);
+  }
 }

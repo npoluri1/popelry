@@ -19,9 +19,30 @@ Derived from `Global_AI_Expert_Platform_FSD.docx` (Parts 1–10).
 
 ## The operating system
 
+> Loaded automatically by [`../CLAUDE.md`](../CLAUDE.md). The split files below are what an
+> AI session actually loads; `AI_ORG_MASTER_TEMPLATE.md` is the complete single-file source.
+
 | Document | Purpose | Read it when |
 |---|---|---|
-| **`AI_ORG_MASTER_TEMPLATE.md`** | **THE constitution.** End goal, 10 Global Laws, 80/20 model, 7-phase lifecycle with G0–G7 gates, 10 hard stops, 26 AI role cards (master prompt + output contract + commands each), orchestration and handoff protocol, guardrail/compliance constitution, provider governance, globalization playbook, 4 reusable templates, 20 anti-patterns | **Every AI session.** Part I is injected verbatim; Part II injects exactly one role card |
+| **[`../CLAUDE.md`](../CLAUDE.md)** | **Entry point.** The contract, session-start procedure, 10 laws, 10 hard stops, human-only decisions, definition of done, where truth lives | **Every session, automatically** |
+| [`CONSTITUTION.md`](CONSTITUTION.md) | Part I — end goal, 10 global laws, 80/20 model, lifecycle spine with gates, 10 hard stops, org chart, RACI, Stage Locator. Injected verbatim every session | **Every AI session, always** |
+| [`OUTPUT_CONTRACT.md`](OUTPUT_CONTRACT.md) | Part I §I.8 — the fixed response envelope every role must return | **Every AI session** |
+| [`roles/`](roles/) | **26 role cards**, one file each (`R01`–`R26`). Each has mandate, authority, 80/20 split, stops, master prompt, output contract, commands | **Exactly one per session** |
+| [`ORCHESTRATION_AND_GOVERNANCE.md`](ORCHESTRATION_AND_GOVERNANCE.md) | Part III — orchestration and handoff protocol, compliance/guardrail constitution, provider governance, globalization playbook, 4 reusable templates, 20 anti-patterns, operating rhythm, repo mapping, change control | When coordinating roles or setting up a new project |
+| [`AI_ORG_MASTER_TEMPLATE.md`](AI_ORG_MASTER_TEMPLATE.md) | The complete single-file source of all of the above | When you want the whole thing in one read, or to amend it |
+
+### The 26 roles at a glance
+
+| Council | Roles |
+|---|---|
+| **A · Strategy & Direction** | `R01` Orchestrator · `R02` Strategist · `R03` Market Researcher · `R04` Policy & Regulation Analyst · `R05` Ethicist |
+| **B · Product & Experience** | `R06` Product Manager · `R07` Product Designer · `R08` Pricing & Unit Economics · `R09` Localization & Culture · `R10` Data Analyst |
+| **C · Engineering & Intelligence** | `R11` Solution Architect · `R12` AI/ML Lead · `R13` Backend Lead · `R14` Client Lead · `R15` Data Platform Lead · `R16` Model & Evaluation · `R17` QA / Verification · `R18` SRE |
+| **D · Trust, Growth & Customers** | `R19` Security · `R20` Trust & Safety Ops · `R21` Customer Support · `R22` Sales & Growth · `R23` Customer Success · `R24` Marketing & SEO · `R25` Finance & Legal Ops · `R26` Talent & People Ops |
+
+**Suggested order to bring them online:** `R01` (orchestrator) → `R03` (gap study — blocking) →
+`R04` (legal — blocking) → `R06` (PM) → `R17` (QA), then the engineering and growth roles as
+the current stage demands. Do not activate all 26 at once.
 
 ## The engineering documents
 
@@ -56,12 +77,27 @@ Derived from `Global_AI_Expert_Platform_FSD.docx` (Parts 1–10).
 | 26 | `PENDING_STAGES_PLAN.md` | **The actual work queue.** Cross-cutting items in waves, then breadth per stage (Stage 7 done; Wave D next), each with its test. Separates what code can close from what only humans can (ledger review, pen test, DPAs, legal, liquidity) | **Before starting any work.** This is the "what next" file |
 | 27 | `AI_Product_Operating_System_Template.md` | ⚠️ **Superseded generic draft.** Reference only — do not inject | Only to see what was considered |
 | 28 | `popelry_AI_Product_Operating_System.md` | ⚠️ **Superseded generic draft.** Reference only — do not inject | Only to see what was considered |
+| 29 | `INCIDENT_RESPONSE.md` | Runbooks: breach, DSAR misuse, wrong emergency number, payment/webhook, guardrail bypass, DoS, exposed secrets — with severity, escalation and the 72-hour close-out | **During any incident**, and for the on-call rota |
+| 30 | `EMERGENCY_NUMBERS.md` | The maintained per-country emergency-number source the backend validates `country_config` against (E5) | When a number changes, or before a new market launches |
+| 31 | `MODEL_CARDS.md` | Versioned model cards: capability, limits, safety, residency, evaluation per enabled provider (G6) | Before enabling or changing a model provider |
+| 32 | `PROVIDER_GOVERNANCE.md` | Provider register: DPA, residency, DPIA, model card, review dates (G7) | Before enabling a provider; at every governance review |
+| 33 | `ADMIN_PORTAL.md` | How `apps/admin` signs an operator in: the four cookies, the role allow-list, how to grant the first ADMIN, the `ADMIN_DEV_TOKEN` preview seam (S11) | When granting access, debugging console sign-in, or wiring OIDC |
+| 34 | `STAGE_13_STATUS.md` | Stage 13 customer decision surfaces: clarification loop, shortlist & compare, expert profile, directory filters | **When asking "is Stage 13 done"** |
+| 35 | `STAGE_14_STATUS.md` | Stage 14 continuity (case threads) and the Demand Radar — including why the recruitment shortlist it feeds cannot be produced yet | **When asking "is Stage 14 done"** |
+| 36 | `STAGE_15_STATUS.md` | Stage 15 client stores → server tables: **not started**, and the five decisions that have to be answered first | **When asking "is Stage 15 done"** |
+| 37 | `business-ideas/README.md` | The 215,600-row Global Ideas Atlas (`.docx` + `.xlsx`) consolidated into reviewable artifacts, with what it does not prove | **Before quoting any number from that atlas** |
 
-**Every stage from 0 to 12 now has a status document, and the open work has a queue.**
+**Every stage from 0 to 12 has a status document, and the open work has a queue.**
 Each status doc states a verdict, the evidence, and an explicit open-items list, so
 "is Stage N done" has one place to look and the answer is allowed to be no.
-Partial stages (6, 8, 9, 10, 12) say which half is real and which is not.
+Partial stages (6, 7, 8, 9, 10, 12) say which half is real and which is not.
 `PENDING_STAGES_PLAN.md` is where you look to find out **what to build next**.
+
+**Stages 13–15 are post-plan.** `DELIVERY_PLAN.md` §3 ends at Stage 12; the numbering continues
+because the code already cites it — `apps/web/src/app/globals.css` marks the Stage 13 and Stage 14
+sections, and `lib/shortlist.ts` names Stage 15 as the decision that moves a shortlist to a server
+table. They are recorded in `STAGE_13/14/15_STATUS.md` so those citations resolve, and they are
+**not** part of the 12-week plan or its gates.
 
 ---
 
@@ -137,6 +173,38 @@ enforcement mechanism and its human veto.
 
 ---
 
+## Running the suites
+
+| Suite | Command | Needs |
+|---|---|---|
+| Everything that needs no database | `make test` | — |
+| Web · admin · mobile-rn | `make lint && make typecheck` | Node |
+| AI platform | `make test-ai` | Python (`uv`) |
+| Backend | `make test-backend` | **JDK 21, a `popelry_test` database, and `SPRING_DATASOURCE_PASSWORD` in the environment** |
+| Backend, no local setup | `make test-backend-docker` | Docker only |
+
+**The backend trap, so it is not mistaken for a bug.** `make up` creates the `popelry` database;
+the suite runs against `popelry_test`, and the test profile's hardcoded password
+(`application.yml:327`) matches neither. So a bare `mvn test` fails with
+`password authentication failed for user "popelry"` — which reads as a broken suite rather than a
+missing database. `make test-backend` now refuses up front and says so instead of surfacing Spring's
+error. To run it locally:
+
+```bash
+createdb popelry_test                    # once
+export SPRING_DATASOURCE_PASSWORD=...    # the password your local Postgres actually uses
+make test-backend
+```
+
+Or skip all of it with `make test-backend-docker`, which creates the database, injects the
+credentials and runs Maven in a container.
+
+**On Windows:** `make` from GnuWin32 executes recipes through `cmd.exe`, where the POSIX syntax this
+Makefile and `scripts/test-backend.sh` already use (`until … do`, `[ -z … ]`, `$$(…)`) will not run.
+Use Git Bash or WSL, or invoke the package scripts directly.
+
+---
+
 ## Status
 
 Full verification evidence, defect list and known limitations:
@@ -151,12 +219,16 @@ Full verification evidence, defect list and known limitations:
 | Stage 4 — booking lifecycle | ✅ Complete and verified ([`STAGE_4_STATUS.md`](STAGE_4_STATUS.md)) |
 | Stage 5 — payments and ledger | ✅ Engineering gate met; independent ledger review + provider SDK adapters open ([`STAGE_5_STATUS.md`](STAGE_5_STATUS.md)) |
 | Stage 6 — chat | 🟡 REST messaging + realtime delivery/replay verified; durable store, attachments, clients open ([`STAGE_6_STATUS.md`](STAGE_6_STATUS.md)) |
-| Stage 7 — audio/video + notifications | ⬜ Not started ([`STAGE_7_STATUS.md`](STAGE_7_STATUS.md)) |
-| Stage 8 — trust & support | 🟡 Reviews + complaints verified; customer refunds, dashboards, support tooling open ([`STAGE_8_STATUS.md`](STAGE_8_STATUS.md)) |
-| Stage 9 — security, privacy, compliance | 🟡 Consent + append-only audit verified; retention, CI gates, pen test open ([`STAGE_9_STATUS.md`](STAGE_9_STATUS.md)) |
-| Stage 10 — web, SEO, growth | 🟡 Public site + i18n live; localized SEO pages, funnels, admin open ([`STAGE_10_STATUS.md`](STAGE_10_STATUS.md)) |
+| Stage 7 — audio/video + notifications | 🟡 Engineering paths built and tested; provider selection, DPA and credentials not made ([`STAGE_7_STATUS.md`](STAGE_7_STATUS.md)) |
+| Stage 8 — trust & support | 🟡 Reviews + complaints + refunds + admin console built and tested ([`STAGE_8_STATUS.md`](STAGE_8_STATUS.md)) |
+| Stage 9 — security, privacy, compliance | ✅ Retention jobs, subject-rights tooling and audit enforced in the database; CI security gates and pen test open ([`STAGE_9_STATUS.md`](STAGE_9_STATUS.md)) |
+| Stage 10 — web, SEO, growth | ✅ Public site builds green with localized SEO pages, country landings, funnels and localized error copy ([`STAGE_10_STATUS.md`](STAGE_10_STATUS.md)) |
 | Stage 11 — pilot | ⬜ Not startable — depends on payments, calls and legal ([`STAGE_11_STATUS.md`](STAGE_11_STATUS.md)) |
-| Stage 12 — AI guardrails & model governance | 🟡 Enforcement exists; provable controls, DPAs, red-team open ([`STAGE_12_STATUS.md`](STAGE_12_STATUS.md)) |
+| Stage 12 — AI guardrails & model governance | 🟡 Enforcement exists; provider DPAs and the red-team pass remain open ([`STAGE_12_STATUS.md`](STAGE_12_STATUS.md)) |
+| Stage 13 — customer decision surfaces (post-plan) | 🟡 Built and tested on both clients; directory filters still on seed data ([`STAGE_13_STATUS.md`](STAGE_13_STATUS.md)) |
+| Stage 14 — continuity + Demand Radar (post-plan) | 🟡 Built and tested on both clients; the recruitment loop it feeds needs Stage 15 ([`STAGE_14_STATUS.md`](STAGE_14_STATUS.md)) |
+| Stage 15 — client stores → server tables (post-plan) | ⬜ Not started ([`STAGE_15_STATUS.md`](STAGE_15_STATUS.md)) |
+| Global Ideas Atlas consolidation | ✅ 215,600 rows reduced to reviewable artifacts, both sources reconciled ([`business-ideas/README.md`](business-ideas/README.md)) |
 | Architecture and tech stack | ✅ Documented |
 | End-to-end flows | ✅ 6 flows diagrammed |
 | Waves and stages | ✅ 3 waves, 12 stages, gates defined |
@@ -177,8 +249,8 @@ Full verification evidence, defect list and known limitations:
 | Competitor gap study (30–50 companies) | ⬜ Outstanding — **blocks heavy dev investment** |
 | Legal review (India PA, Singapore PSA, PDPA, DPDP) | ⬜ Outstanding — **blocks launch** |
 | Unit economics | ⬜ Outstanding — illustrative rates only |
-| Git version control | ⬜ **Outstanding — this directory is not a git repository.** `.gitignore` and `.gitleaks.toml` exist but there is no `.git`. No history, no rollback, no CI trigger |
-| Root-level JVM crash logs | ⬜ `hs_err_pid18592.log` and `hs_err_pid23164.log` left in the project root — delete, and gitignore `hs_err_pid*.log` once git exists |
+| Git version control | ✅ Repository on `main` with `origin` set, `.gitignore` + `.gitleaks.toml` in place. **No CI trigger configured yet**, so "verified" below means run locally |
+| Root-level JVM crash logs | ✅ `hs_err_pid*.log` deleted and already covered by `.gitignore` |
 
 ---
 

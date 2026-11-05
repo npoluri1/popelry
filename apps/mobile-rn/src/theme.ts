@@ -35,6 +35,11 @@ export const colors = {
   surfaceSubtle: '#faf9ff',
   surfaceMuted: '#f3f1fb',
 
+  // Soft tints for surfaces that should carry a hint of the brand or the human
+  // signal without competing with the content on them.
+  brandTint: '#efeafe',
+  accentTint: '#fff7e6',
+
   text: '#1a1633',
   textMuted: '#6b6880',
   textInverse: '#ffffff',
@@ -75,10 +80,10 @@ export const shadow = {
   // set so a card does not lose its edge on Android.
   card: {
     shadowColor: colors.brand950,
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
   },
   raised: {
     shadowColor: colors.brand700,
@@ -86,5 +91,15 @@ export const shadow = {
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
+  },
+} as const;
+
+export const extra = {
+  glow: {
+    shadowColor: colors.brand600,
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 8,
   },
 } as const;

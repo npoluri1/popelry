@@ -9,10 +9,10 @@ import org.springframework.stereotype.Service;
 /**
  * The technical half of the operations dashboard — Stage 8, item D4.
  *
- * <p>Answers "is the system healthy", as opposed to "is the business working" (which
- * {@link BusinessAnalyticsService} covers). Every number is a read of the table that owns it, so the
- * dashboard is an aggregate of the same rows the system runs on, not a parallel set of counters that
- * can drift. It is read-only; no query here writes.
+ * <p>Answers "is the system healthy", as opposed to "is the business working" (which {@link
+ * BusinessAnalyticsService} covers). Every number is a read of the table that owns it, so the
+ * dashboard is an aggregate of the same rows the system runs on, not a parallel set of counters
+ * that can drift. It is read-only; no query here writes.
  *
  * <p>The signals chosen are the ones an operator acts on: intake latency, the webhook queue (a
  * backlog there is money not yet reconciled), the booking/payment state distribution, complaint
@@ -30,7 +30,13 @@ public class TechnicalAnalyticsService {
 
   public TechnicalSnapshot technical() {
     return new TechnicalSnapshot(
-        Instant.now(), intake(), webhooks(), bookingsByState(), paymentsByStatus(), complaints(), audit());
+        Instant.now(),
+        intake(),
+        webhooks(),
+        bookingsByState(),
+        paymentsByStatus(),
+        complaints(),
+        audit());
   }
 
   private Intake intake() {
@@ -42,10 +48,7 @@ public class TechnicalAnalyticsService {
             + " FROM ai_sessions",
         (rs, rowNum) ->
             new Intake(
-                rs.getInt(1),
-                (Double) rs.getObject(2),
-                (Double) rs.getObject(3),
-                rs.getLong(4)));
+                rs.getInt(1), (Double) rs.getObject(2), (Double) rs.getObject(3), rs.getLong(4)));
   }
 
   private Webhooks webhooks() {
@@ -112,5 +115,7 @@ public class TechnicalAnalyticsService {
 
   public record StatusCount(String status, int count) {}
 
-  public record Audit(@JsonProperty("events_total") int eventsTotal, @JsonProperty("events_last_24h") int eventsLast24h) {}
+  public record Audit(
+      @JsonProperty("events_total") int eventsTotal,
+      @JsonProperty("events_last_24h") int eventsLast24h) {}
 }

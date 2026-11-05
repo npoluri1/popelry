@@ -32,8 +32,7 @@ public class ComplaintAdminService {
   private static final Logger log = LoggerFactory.getLogger(ComplaintAdminService.class);
 
   private static final Set<String> OPEN_STATUSES = Set.of("OPEN", "INVESTIGATING", "ESCALATED");
-  private static final Set<String> RESOLVABLE =
-      Set.of("INVESTIGATING", "RESOLVED", "DISMISSED");
+  private static final Set<String> RESOLVABLE = Set.of("INVESTIGATING", "RESOLVED", "DISMISSED");
 
   private final JdbcTemplate jdbc;
   private final AuditRepository audit;
@@ -108,8 +107,7 @@ public class ComplaintAdminService {
           Map.of("current_state", existing.status()));
     }
 
-    Instant resolvedAt =
-        "INVESTIGATING".equals(normalised) ? null : Instant.now();
+    Instant resolvedAt = "INVESTIGATING".equals(normalised) ? null : Instant.now();
     int updated =
         jdbc.update(
             "UPDATE complaints SET status = CAST(? AS VARCHAR(20)), resolution = ?,"
@@ -139,7 +137,8 @@ public class ComplaintAdminService {
           null,
           null);
     } catch (RuntimeException auditFailure) {
-      log.warn("could not record audit for complaint {}: {}", complaintId, auditFailure.getMessage());
+      log.warn(
+          "could not record audit for complaint {}: {}", complaintId, auditFailure.getMessage());
     }
     return find(complaintId);
   }

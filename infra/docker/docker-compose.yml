@@ -12,6 +12,9 @@ x-backend-env: &backend-env
   SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/popelry
   SPRING_DATASOURCE_USERNAME: popelry
   SPRING_DATASOURCE_PASSWORD: local-dev-only-not-a-secret
+  # The demo experts' availability window expires two hours after migration; this
+  # keeps the live directory populated on a stack that runs longer than that.
+  POPELRY_DEMO_PRESENCE_REFRESH: "true"
   REDIS_HOST: redis
   REDIS_PORT: "6379"
   REDIS_PASSWORD: local-redis-only
@@ -23,16 +26,30 @@ x-backend-env: &backend-env
   JWT_ISSUER: http://localhost:8080
   AI_PLATFORM_URL: http://ai-platform:8000
   AI_PLATFORM_INTERNAL_KEY: local-dev-only
+  # Must equal the web service's DEV_TOKEN_SECRET below: the web container's local
+  # dev seam authenticates to /internal/dev/token with this shared secret, and a
+  # mismatch is a 403 that looks like the seam being off.
+  DEV_TOKEN_SECRET: local-dev-only
 
 x-ai-env: &ai-env
   ENVIRONMENT: local
-  LLM_PROVIDER: mock
+  # Defaults to the mock provider. To run a real free model instead (OpenRouter's
+  # OpenAI-compatible endpoint has free models and needs no credit card):
+  #   LLM_PROVIDER=openai LLM_BASE_URL=https://openrouter.ai/api/v1 \
+  #   LLM_MODEL=google/gemini-2.0-flash-exp:free LLM_API_KEY=sk-or-... \
+  #   docker compose --profile apps up -d --force-recreate ai-platform
+  # A real provider also needs the internet, so drop NO_PROXY below for that run.
+  LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+  LLM_BASE_URL: ${LLM_BASE_URL:-}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_API_KEY: ${LLM_API_KEY:-}
   BACKEND_URL: http://backend:8080
   DATABASE_URL: postgresql://popelry:local-dev-only-not-a-secret@postgres:5432/popelry
   REDIS_URL: redis://:local-redis-only@redis:6379/0
   # The AI service must never be able to reach the internet in local dev. If a
   # test needs a real provider, that is a test that should be marked, not one
-  # that should quietly spend money.
+  # that should quietly spend money. (Run a real provider by overriding this —
+  # see the LLM_PROVIDER comment above.)
   NO_PROXY: "*"
 
 services:
@@ -170,6 +187,54 @@ services:
     depends_on:
       backend:
         condition: service_started
+
+  # Public site. Bakes the Next.js production build; the server routes inside it
+  # reach the backend and the AI platform over the compose network by service
+  # name, which is why neither is a host URL here.
+  web:
+    profiles: [apps]
+    build:
+      context: ../../apps/web
+    container_name: popelry-web
+    environment:
+      BACKEND_URL: http://backend:8080
+      AI_PLATFORM_URL: http://ai-platform:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3003
+      # Same throwaway secret as local dev; the token seam is disabled outside
+      # local/test regardless, so this only ever signs dev-mode sessions.
+      DEV_TOKEN_SECRET: local-dev-only
+      # The bookings/chat pages gate on this. Without it a customer who signed in
+      # for real still read "Booking is switched off in this environment".
+      POPELRY_DEV_AUTH: "1"
+      REALTIME_WS_URL: ws://localhost:8787
+    ports:
+      - "3003:3000"
+    depends_on:
+      backend:
+        condition: service_started
+      ai-platform:
+        condition: service_started
+
+  # React Native client, served as its react-native-web export.
+  #
+  # This is not an emulator: no Android/iOS runtime can run in a container on
+  # Windows (no KVM, no display server, and no iOS outside macOS). It is the same
+  # RN app — same entry point, screens and API clients — compiled once by Metro
+  # into static files. The native APK/IPA is a build artifact from a build image,
+  # not a process that lives here.
+  mobile-web:
+    profiles: [apps]
+    build:
+      context: ../../apps/mobile-rn
+      args:
+        # Baked into the bundle by Metro at export time (see the Dockerfile), so
+        # it is a build arg here rather than runtime config. It points at the
+        # published backend port, which is where a browser loading this page
+        # resolves `localhost` to.
+        EXPO_PUBLIC_API_BASE_URL: http://localhost:8080
+    container_name: popelry-mobile
+    ports:
+      - "3002:80"
 
 volumes:
   postgres-data:

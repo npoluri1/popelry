@@ -3,8 +3,8 @@ package com.popelry.platform.call;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.popelry.platform.support.BookingFixtures;
 import com.popelry.platform.support.ApiTestSupport.Registered;
+import com.popelry.platform.support.BookingFixtures;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -17,8 +17,8 @@ import org.springframework.http.HttpStatus;
  * <p>{@code DELIVERY_PLAN.md} states the gate as: <em>the billed duration matches server timestamps
  * to the second under deliberate client tampering.</em> That is the first test here — the client
  * reports one second, then an hour, and neither changes the server-metered value. The rest assert
- * the guards around it: a call cannot start before the consultation, cannot start twice, and a token
- * minted for one call does not validate against another.
+ * the guards around it: a call cannot start before the consultation, cannot start twice, and a
+ * token minted for one call does not validate against another.
  */
 class CallFlowTest extends BookingFixtures {
 
@@ -160,10 +160,7 @@ class CallFlowTest extends BookingFixtures {
     assertThat(read.at("/error/code").asText()).isEqualTo("FORBIDDEN");
     JsonNode end =
         post(
-            "/v1/calls/" + callId + "/end",
-            Map.of(),
-            stranger.accessToken(),
-            HttpStatus.FORBIDDEN);
+            "/v1/calls/" + callId + "/end", Map.of(), stranger.accessToken(), HttpStatus.FORBIDDEN);
     assertThat(end.at("/error/code").asText()).isEqualTo("FORBIDDEN");
   }
 }

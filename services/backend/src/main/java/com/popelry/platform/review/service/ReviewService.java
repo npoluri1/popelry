@@ -86,7 +86,8 @@ public class ReviewService {
     // Refund is checked first, and explicitly, so it does not hide behind the generic state error.
     // A refunded booking is not merely "not completed" — the customer was made whole, and a review
     // on a refunded session is retaliation, not signal. The distinction is what the Stage 8 gate
-    // asserts, so it must be its own branch rather than a consequence of the completed-booking rule.
+    // asserts, so it must be its own branch rather than a consequence of the completed-booking
+    // rule.
     if ("REFUNDED".equals(state)) {
       throw new BusinessRuleException(
           ErrorCode.VALIDATION_ERROR,
@@ -185,7 +186,10 @@ public class ReviewService {
           null,
           null);
     } catch (RuntimeException auditFailure) {
-      log.warn("could not record review abuse flag for review {}: {}", reviewId, auditFailure.getMessage());
+      log.warn(
+          "could not record review abuse flag for review {}: {}",
+          reviewId,
+          auditFailure.getMessage());
     }
   }
 

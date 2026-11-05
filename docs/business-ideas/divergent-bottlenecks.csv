@@ -1,0 +1,45 @@
+ID,Domain,Countries,Sample countries,Daily bottleneck text
+P1-002,Money & Payments,193,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,No emergency savings buffer; one shock causes a crisis
+P1-002,Money & Payments,1,United Kingdom,Many households cannot save or cover an unexpected bill
+P1-002,Money & Payments,1,Nigeria,Informal thrift (esusu) runs on paper ledgers with weak security
+P1-002,Money & Payments,1,United States,Households live one shock away from crisis (rent outpaces income; almost no buffer)
+P1-003,Money & Payments,193,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Debt spiral from high-interest or informal loans
+P1-003,Money & Payments,1,Indonesia,Online-loan debt spiral where salary goes to instalments
+P1-003,Money & Payments,1,United States,Student and consumer debt with tiny cash balances
+P1-003,Money & Payments,1,Brazil,Extremely high credit-card and consumer-credit interest
+P1-006,Money & Payments,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Small businesses cannot access affordable credit
+P1-006,Money & Payments,1,India,MSMEs struggle to get affordable finance from banks
+P1-007,Money & Payments,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Tax filing is confusing and penalties are feared
+P1-007,Money & Payments,1,India,"GST falls due at invoice, not payment; MSMEs waiting months on buyer payments must borrow to pay tax"
+P1-010,Money & Payments,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Inflation erodes household budgets faster than income
+P1-010,Money & Payments,1,Brazil,Basic food basket consumes a large share of the minimum wage
+P1-011,Health Access,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,"Cannot see a doctor quickly, especially after hours"
+P1-011,Health Access,1,Indonesia,"Rural areas lack testing, education and care where infrastructure ends"
+P1-016,Health Access,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Elderly people living alone go unnoticed when unwell
+P1-016,Health Access,1,Singapore,Isolated elderly residents living alone are not noticed when unwell
+P1-018,Health Access,194,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Medical bills are opaque and insurance claims are rejected
+P1-018,Health Access,1,Nigeria,Patients turned away for inability to pay; one hospital visit can erase savings
+P1-018,Health Access,1,United States,Unaffordable medical bills and medical-debt risk
+P1-021,Transport & Mobility,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Public transport timing and routes are unreliable or unknown
+P1-021,Transport & Mobility,1,Brazil,Buses are slow and app rides are unaffordable for daily use
+P1-023,Transport & Mobility,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Potholes and road hazards go unreported
+P1-023,Transport & Mobility,1,India,Potholes cause accidents and there is no easy way to identify the responsible contractor
+P1-035,Work & Income,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Childcare gaps force parents out of work
+P1-035,Work & Income,1,United States,"Life emergencies (car, childcare) cause missed shifts and job loss"
+P1-038,Work & Income,194,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Burnout and overwork
+P1-038,Work & Income,1,Singapore,Caregiver and workplace burnout from long hours and stress
+P1-038,Work & Income,1,Brazil,Women carry heavy unpaid domestic and caregiving load on top of paid work
+P1-041,Food & Water,194,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Food prices spike without warning
+P1-041,Food & Water,1,United Kingdom,Food shop prices are the main driver of cost-of-living pressure
+P1-041,Food & Water,1,Nigeria,Acute food insecurity and price spikes
+P1-054,Housing & Utilities,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,"Power, water or gas outages go unresolved"
+P1-054,Housing & Utilities,1,Indonesia,Utility complaints take days to resolve and elderly users struggle with apps
+P1-055,Housing & Utilities,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,High electricity bills
+P1-055,Housing & Utilities,1,United Kingdom,Energy poverty: households use less fuel and struggle to keep warm
+P1-083,Digital Access & Inclusion,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Deaf and hard-of-hearing people are shut out of phone-only services
+P1-083,Digital Access & Inclusion,1,Singapore,"Deaf citizens are excluded from phone-only bank, telco and government hotlines"
+P1-086,Digital Access & Inclusion,195,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Elderly users find apps too complex
+P1-086,Digital Access & Inclusion,1,Singapore,Elderly and isolated residents (including wheelchair users) miss digital-skills classes
+P1-097,"Family, Civic & Life Guidance",194,Afghanistan; Albania; Algeria; Andorra; Angola; Antigua and Barbuda,Businesses struggle with registration and compliance
+P1-097,"Family, Civic & Life Guidance",1,India,Compliance rules built for large firms overwhelm small units
+P1-097,"Family, Civic & Life Guidance",1,Nigeria,Policy shifts and budget changes confuse businesses and households

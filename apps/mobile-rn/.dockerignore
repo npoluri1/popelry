@@ -1,0 +1,9 @@
+# The export output must be produced *inside* the image; a stale one copied in
+# from the host would be silently served instead.
+node_modules
+.expo
+dist
+web-build
+npm-debug.log*
+Dockerfile
+.dockerignore
