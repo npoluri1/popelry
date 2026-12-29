@@ -111,3 +111,7 @@ playwright-report/
 blob-report/
 .playwright/
 target/site/
+
+# the agent case databases: live data, not source
+.ai_data/
+*.db-journal

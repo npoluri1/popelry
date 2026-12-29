@@ -1,0 +1,20 @@
+{
+  "port": 4118,
+  "docker": {
+    "compose": "../../infra/docker/docker-compose.yml",
+    "services": { "postgres": "25432:5432", "redis": "26379:6379" }
+  },
+  "env": {
+    "SPRING_PROFILES_ACTIVE": "local",
+    "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:25432/popelry",
+    "SPRING_DATASOURCE_USERNAME": "popelry",
+    "SPRING_DATASOURCE_PASSWORD": "local-dev-only-not-a-secret",
+    "REDIS_HOST": "localhost",
+    "REDIS_PORT": "26379",
+    "REDIS_PASSWORD": "local-redis-only",
+    "POPELRY_DEMO_PRESENCE_REFRESH": "true",
+    "UPLOADS_BUCKET": "popelry-uploads",
+    "AWS_REGION": "ap-southeast-1",
+    "DEV_TOKEN_SECRET": "local-dev-only"
+  }
+}
